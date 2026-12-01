@@ -43,7 +43,7 @@ def test_parse_prefs_old_and_new_grid_format():
     p = C.parse_energy_prefs(new)
     assert p["imp"] == [{"stat": "sensor.t1_in", "cost": "sensor.t1_in_cost"}]
     assert p["exp"] == [{"stat": "sensor.t1_out", "cost": "sensor.t1_out_compensation"}]
-    assert p["battery"][0]["charge"] == "sensor.b_in"
+    assert p["battery"][0]["charge"] == ["sensor.b_in"] and p["battery"][0]["discharge"] == ["sensor.b_out"]
     assert p["water"][0]["cost"] == "sensor.water_cost"
     assert p["devices"][0]["parent"] == "sensor.parent"
     old = {"energy_sources": [{"type": "grid",
@@ -411,6 +411,67 @@ def test_rate_peaks_variants():
     assert X.rate_peaks({"stat": "p", "inverted": True}, rows) == ({3600: 2.0}, {3600: 1.5})
     assert X.rate_peaks({"from": "a", "to": "b"}, rows) == ({3600: 3.0}, {3600: 0.7})
     assert X.rate_peaks(None, rows) == ({}, {})
+
+
+def test_power_rate_uses_raw_inverted_sensor_once():
+    # Home Assistant stores its own, already inverted sensor in stat_rate; the original sensor has the longer history.
+    from hir import extras as X
+    for src in ({"stat_rate": "sensor.x_inverted", "power_config": {"stat_rate_inverted": "sensor.x"}},
+                {"power_config": {"stat_rate_inverted": "sensor.x"}}):
+        rate = C.power_rate(src)
+        assert rate == {"stat": "sensor.x", "inverted": True}
+        # the original sensor is positive while charging: at most 2 kW charging and 1.5 kW discharging
+        rows = {"sensor.x": [{"start": 3600, "min": -1.5, "max": 2.0}]}
+        assert X.rate_peaks(rate, rows) == ({3600: 1.5}, {3600: 2.0})
+    assert C.power_rate({"stat_rate": "sensor.y"}) == {"stat": "sensor.y", "inverted": False}
+    assert C.power_rate({"stat_rate": "sensor.y", "power_config": {"stat_rate": "sensor.y"}}) == {
+        "stat": "sensor.y", "inverted": False}
+    assert C.power_rate({}) is None
+
+
+def test_parse_battery_per_direction():
+    def battery(**src):
+        return C.parse_energy_prefs({"energy_sources": [{"type": "battery", **src}]})["battery"]
+
+    full = battery(stat_energy_from_grid="s.fg", stat_energy_from_solar="s.fs", stat_energy_to_home="s.th",
+                   stat_energy_to_grid="s.tg", stat_soc="s.soc", stat_rate="s.net",
+                   power_config={"stat_rate_from_grid": "s.pfg", "stat_rate_to_home": "s.pth"})
+    assert full == [{"name": None, "charge": ["s.fg", "s.fs"], "discharge": ["s.th", "s.tg"],
+                     "rate": {"stat": "s.net", "inverted": False}, "soc": "s.soc"}]
+    # one charge and one discharge direction is enough
+    part = battery(stat_energy_from_solar="s.fs", stat_energy_to_home="s.th")
+    assert part[0]["charge"] == ["s.fs"] and part[0]["discharge"] == ["s.th"]
+    assert battery(stat_soc="s.soc") == []
+
+
+def test_battery_per_direction_gives_same_report_as_total():
+    # binary fractions: the directions add up to exactly the totals
+    per_hour = {"s.in": 0.75, "s.out": 0.625, "s.fg": 0.25, "s.fs": 0.5, "s.th": 0.5, "s.tg": 0.125}
+
+    def report(battery):
+        src = FakeSource()
+        src.prefs["energy_sources"].append({"type": "battery", "name": "Home battery", "stat_rate": "s.net", **battery})
+        orig = src.statistics
+
+        async def more(ids, start, end, period, units, types):
+            out = await orig(ids, start, end, period, units, types)
+            first, n = int(start.timestamp()), int((end - start).total_seconds() // 3600)
+            for i in ids & per_hour.keys():
+                out[i] = [{"start": first + k * 3600, "sum": per_hour[i] * k} for k in range(n)]
+            if "s.net" in ids:
+                out["s.net"] = [{"start": first + k * 3600, "min": -2.0, "max": 1.5, "mean": 0.0} for k in range(n)]
+            return out
+
+        src.statistics = more
+        return asyncio.run(C.Collector(src, {}).collect(2026, 2))
+
+    total = report({"stat_energy_from": "s.out", "stat_energy_to": "s.in"})
+    split = report({"stat_energy_from_grid": "s.fg", "stat_energy_from_solar": "s.fs",
+                    "stat_energy_to_home": "s.th", "stat_energy_to_grid": "s.tg"})
+    assert split["energy"]["battery_charge"] > 0 and split["energy"]["battery_discharge"] > 0
+    assert split["batteries"]["max_charge_kw"] == 2.0 and split["batteries"]["max_discharge_kw"] == 1.5
+    assert split["energy"] == total["energy"]
+    assert split["batteries"] == total["batteries"]
 
 
 def test_gas_split_measured():

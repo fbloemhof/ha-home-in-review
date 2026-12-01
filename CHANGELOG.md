@@ -1,9 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.6.1
+
+**Fixed**
+- Home batteries measured per direction, which the energy dashboard supports from Home Assistant 2026.12 (from the
+  grid, from solar, to your home, to the grid), were left out of the report, so the home's use was wrong too. They
+  now count like any other battery. Batteries that measure the total in and out already worked.
+- With a power sensor set to inverted in the energy dashboard, the highest charge and discharge power were swapped;
+  so were the import and export peaks. Reports now show them the right way around.
 
 **Changed**
 - Home in Review now has a category for the Marketplace: energy meters and monitoring.
+
+Existing reports are re-made once after the update. Older reports can only be corrected where Home Assistant still
+has the statistics of the sensors that are in the energy dashboard now.
 
 ## 0.6.0
 

@@ -101,12 +101,31 @@ def setup_issues(prefs: dict[str, list[dict]]) -> list[str]:
 
 def power_rate(src: dict) -> dict | None:
     """The power sensor(s) of an energy source (energy dashboard, 2025.12+): one signed sensor (``stat_rate``,
-    positive = discharging / importing / producing, optionally inverted) or one sensor per direction."""
+    positive = discharging / importing / producing, optionally inverted) or one sensor per direction.
+
+    For an inverted sensor, Home Assistant puts its own, already inverted sensor in ``stat_rate``. The original sensor
+    is used instead (it has the longer history) and inverted here, once. A battery measured per direction (2026.12+)
+    has no from/to sensors; its ``stat_rate`` is Home Assistant's combined net sensor, so peaks of flows that did not
+    happen at the same moment are not added up."""
     pc = src.get("power_config") or {}
     if pc.get("stat_rate_from") or pc.get("stat_rate_to"):
         return {"from": pc.get("stat_rate_from"), "to": pc.get("stat_rate_to")}
+    if pc.get("stat_rate_inverted"):
+        return {"stat": pc["stat_rate_inverted"], "inverted": True}
     stat = pc.get("stat_rate") or src.get("stat_rate")
-    return {"stat": stat, "inverted": bool(pc.get("stat_rate_inverted"))} if stat else None
+    return {"stat": stat, "inverted": False} if stat else None
+
+
+def battery_stats(src: dict) -> tuple[list[str], list[str]]:
+    """The charge and discharge energy statistics of a battery: one total each, or one per direction (2026.12+,
+    any of them may be missing), which add up to the same totals."""
+    def present(*keys: str) -> list[str]:
+        return [src[k] for k in keys if src.get(k)]
+
+    if src.get("stat_energy_from"):
+        return present("stat_energy_to"), present("stat_energy_from")
+    return (present("stat_energy_from_grid", "stat_energy_from_solar"),
+            present("stat_energy_to_home", "stat_energy_to_grid"))
 
 
 def parse_energy_prefs(prefs: dict | None) -> dict[str, list[dict]]:
@@ -135,10 +154,11 @@ def parse_energy_prefs(prefs: dict | None) -> dict[str, list[dict]]:
                     out["exp"].append({"stat": stat, "cost": f.get("stat_compensation") or (f"{stat}_compensation" if priced else None)})
         elif typ == "solar" and src.get("stat_energy_from"):
             out["solar"].append({"stat": src["stat_energy_from"], "name": src.get("name"), "rate": power_rate(src)})
-        elif typ == "battery" and src.get("stat_energy_from"):
-            out["battery"].append({"name": src.get("name"), "discharge": src["stat_energy_from"],
-                                   "charge": src.get("stat_energy_to"), "rate": power_rate(src),
-                                   "soc": src.get("stat_soc")})
+        elif typ == "battery":
+            charge, discharge = battery_stats(src)
+            if discharge:
+                out["battery"].append({"name": src.get("name"), "discharge": discharge, "charge": charge,
+                                       "rate": power_rate(src), "soc": src.get("stat_soc")})
         elif typ in ("gas", "water") and src.get("stat_energy_from"):
             stat = src["stat_energy_from"]
             priced = src.get("entity_energy_price") or src.get("number_energy_price") is not None
@@ -294,7 +314,7 @@ class Collector:
     async def _energy(self, doc, prefs, start, end, hours, tz) -> dict[int, float]:
         cap = float(self.opt.get("max_hourly_kwh") or DEFAULT_MAX_HOURLY_KWH)
         energy_ids = {x["stat"] for k in ("imp", "exp", "solar") for x in prefs[k]}
-        energy_ids |= {x[k] for x in prefs["battery"] for k in ("charge", "discharge") if x.get(k)}
+        energy_ids |= {stat for x in prefs["battery"] for k in ("charge", "discharge") for stat in x[k]}
         cost_ids = {x["cost"] for k in ("imp", "exp") for x in prefs[k] if x.get("cost")}
         if not prefs["imp"]:
             doc["notes"].append("no_grid")
@@ -347,13 +367,17 @@ class Collector:
         batteries = []
         self.battery_hours = []  # per battery: (charge per hour, discharge per hour), for valuing in extras.power
         for x in prefs["battery"]:
-            c = series(x["charge"])[0] if x.get("charge") else {}
-            d = series(x["discharge"])[0]
+            c: dict[int, float] = {}
+            d: dict[int, float] = {}
+            for stat in x["charge"]:
+                add_into(c, series(stat)[0])
+            for stat in x["discharge"]:
+                add_into(d, series(stat)[0])
             add_into(chg, c)
             add_into(dis, d)
             self.battery_hours.append((c, d))
             kc, kd = total(c, hours), total(d, hours)
-            batteries.append({"name": x.get("name") or x["discharge"], "charge": kc, "discharge": kd,
+            batteries.append({"name": x.get("name") or x["discharge"][0], "charge": kc, "discharge": kd,
                               "efficiency": kd / kc if kc > 0.5 else None})
 
         if not any(rows.get(x["stat"]) for x in prefs["imp"]):
