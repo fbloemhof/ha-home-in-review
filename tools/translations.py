@@ -514,30 +514,30 @@ _en["data_description"]["gas_base_per_day"] = t(
     "Facultatif, dans votre unité de gaz (p. ex. 0,4 m³). Sépare le gaz entre chauffage et reste. Vide : estimé chaque mois selon le lien avec les degrés-jours.")
 _en["data"]["gas_use"] = t("Gas used for", "Gas gebruikt voor", "Gas verwendet für", "Gaz utilisé pour")
 _en["data_description"]["gas_use"] = t(
-    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the boiler's status below.",
+    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the gas boiler's status below.",
     "Alleen warm water en koken: voor een huis dat anders verwarmd wordt (bijv. een warmtepomp); al het gas telt dan als warm water en koken. Anders worden verwarming en warm water per maand gescheiden uit hoe het gas het weer volgt, of gemeten uit de ketelstatus hieronder.",
-    "Nur Warmwasser und Kochen: für ein anders beheiztes Haus (z. B. Wärmepumpe); alles Gas zählt dann als Warmwasser und Kochen. Sonst werden Heizung und Warmwasser pro Monat aus dem Wetterverlauf getrennt oder aus dem Kesselstatus unten gemessen.",
-    "Uniquement eau chaude et cuisson : pour une maison chauffée autrement (p. ex. pompe à chaleur) ; tout le gaz compte alors comme eau chaude et cuisson. Sinon, chauffage et eau chaude sont séparés chaque mois selon le lien avec la météo, ou mesurés à partir de l'état de la chaudière ci-dessous.")
+    "Nur Warmwasser und Kochen: für ein anders beheiztes Haus (z. B. Wärmepumpe); alles Gas zählt dann als Warmwasser und Kochen. Sonst werden Heizung und Warmwasser pro Monat aus dem Wetterverlauf getrennt oder aus dem Gaskesselstatus unten gemessen.",
+    "Uniquement eau chaude et cuisson : pour une maison chauffée autrement (p. ex. pompe à chaleur) ; tout le gaz compte alors comme eau chaude et cuisson. Sinon, chauffage et eau chaude sont séparés chaque mois selon le lien avec la météo, ou mesurés à partir de l'état de la chaudière gaz ci-dessous.")
 GAS_USE = {"heating_and_hot_water": t("Heating and hot water", "Verwarming en warm water", "Heizung und Warmwasser", "Chauffage et eau chaude"),
            "hot_water_only": t("Only hot water and cooking", "Alleen warm water en koken", "Nur Warmwasser und Kochen", "Uniquement eau chaude et cuisson")}
-_en["data"]["gas_hot_water_active"] = t("Boiler: hot water active", "Ketel: warm water actief",
-                                        "Kessel: Warmwasser aktiv", "Chaudière : eau chaude active")
+_en["data"]["gas_hot_water_active"] = t("Gas boiler: hot water active", "Ketel: warm water actief",
+                                        "Gaskessel: Warmwasser aktiv", "Chaudière gaz : eau chaude active")
 _en["data_description"]["gas_hot_water_active"] = t(
-    "Optional: the boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.",
+    "Optional: the gas boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.",
     "Optioneel: de warmwaterstatus van de ketel (bijv. OpenTherm). Hiermee en/of met de verwarmingsstatus wordt gas per uur verdeeld op basis van wat de ketel deed, in plaats van geschat uit het weer. Een sensor telt de uren op; het telt mee zodra die minstens 7 dagen van een maand heeft gemeten.",
-    "Optional: der Warmwasserstatus des Kessels (z. B. OpenTherm). Damit und/oder mit dem Heizstatus wird Gas stündlich nach dem tatsächlichen Betrieb aufgeteilt statt aus dem Wetter geschätzt. Ein Sensor summiert die Stunden; er wird verwendet, sobald er mindestens 7 Tage eines Monats gemessen hat.",
-    "Facultatif : l'état eau chaude de la chaudière (p. ex. OpenTherm). Avec celui-ci et/ou l'état chauffage, le gaz est réparti heure par heure selon ce que faisait la chaudière, au lieu d'être estimé d'après la météo. Un capteur additionne les heures ; il est utilisé dès qu'il a mesuré au moins 7 jours d'un mois.")
-_en["data"]["gas_heating_active"] = t("Boiler: heating active", "Ketel: verwarming actief",
-                                      "Kessel: Heizung aktiv", "Chaudière : chauffage actif")
+    "Optional: der Warmwasserstatus des Gaskessels (z. B. OpenTherm). Damit und/oder mit dem Heizstatus wird Gas stündlich nach dem tatsächlichen Betrieb aufgeteilt statt aus dem Wetter geschätzt. Ein Sensor summiert die Stunden; er wird verwendet, sobald er mindestens 7 Tage eines Monats gemessen hat.",
+    "Facultatif : l'état eau chaude de la chaudière gaz (p. ex. OpenTherm). Avec celui-ci et/ou l'état chauffage, le gaz est réparti heure par heure selon ce que faisait la chaudière, au lieu d'être estimé d'après la météo. Un capteur additionne les heures ; il est utilisé dès qu'il a mesuré au moins 7 jours d'un mois.")
+_en["data"]["gas_heating_active"] = t("Gas boiler: heating active", "Ketel: verwarming actief",
+                                      "Gaskessel: Heizung aktiv", "Chaudière gaz : chauffage actif")
 _en["data_description"]["gas_heating_active"] = t(
-    "Optional: the boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).",
+    "Optional: the gas boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).",
     "Optioneel: de cv-status van de ketel (binary sensor), of een thermostaat (telt als verwarming zolang die 'verwarmen' meldt).",
-    "Optional: der Heizstatus des Kessels (Binärsensor) oder ein Thermostat (zählt als Heizen, solange es „heizt“ meldet).",
-    "Facultatif : l'état chauffage de la chaudière (capteur binaire), ou un thermostat (compte comme chauffage tant qu'il indique « chauffe »).")
-ENTITY = {"hot_water_time": t("Boiler hot water on-time", "Ketel warm water aan-tijd", "Kessel Warmwasser-Laufzeit",
-                              "Durée eau chaude chaudière"),
-          "heating_time": t("Boiler heating on-time", "Ketel verwarming aan-tijd", "Kessel Heizungs-Laufzeit",
-                            "Durée chauffage chaudière")}
+    "Optional: der Heizstatus des Gaskessels (Binärsensor) oder ein Thermostat (zählt als Heizen, solange es „heizt“ meldet).",
+    "Facultatif : l'état chauffage de la chaudière gaz (capteur binaire), ou un thermostat (compte comme chauffage tant qu'il indique « chauffe »).")
+ENTITY = {"hot_water_time": t("Gas boiler hot water on-time", "Ketel warm water aan-tijd", "Gaskessel Warmwasser-Laufzeit",
+                              "Durée eau chaude chaudière gaz"),
+          "heating_time": t("Gas boiler heating on-time", "Ketel verwarming aan-tijd", "Gaskessel Heizungs-Laufzeit",
+                            "Durée chauffage chaudière gaz")}
 CONFIG["user"]["data_description"]["backfill_months"] = t(
     "Earlier months are generated in the background from long-term statistics. The suggestion covers all of last year and this year so far, so both year reviews start complete. Use 0 to skip.",
     "Eerdere maanden worden op de achtergrond gemaakt uit de langetermijnstatistieken. Het voorstel dekt heel vorig jaar en dit jaar tot nu toe, zodat beide jaaroverzichten compleet beginnen. Gebruik 0 om over te slaan.",

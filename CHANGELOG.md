@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 **New**
 - The report now notices when the energy dashboard isn't (fully) set up — no electricity source, no price linked
@@ -12,6 +12,12 @@
 **Fixed**
 - The option text for the boiler status now says it is used from 7 measured days (since 0.5.2), not from the
   first full month.
+
+**Changed**
+- Clearer wording: "Boiler" is now "Gas boiler" in the options, sensor names and gas notes, also in German, French,
+  Spanish and Italian. Only the texts change; your settings and existing entity ids stay the same (#6).
+
+Existing reports are re-made once after the update.
 
 ## 0.5.2
 

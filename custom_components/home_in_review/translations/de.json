@@ -60,8 +60,8 @@
               "heat_pump_heat_sensor": "Von der Wärmepumpe gelieferte Wärme",
               "gas_base_per_day": "Gas für Warmwasser und Kochen pro Tag",
               "gas_use": "Gas verwendet für",
-              "gas_hot_water_active": "Kessel: Warmwasser aktiv",
-              "gas_heating_active": "Kessel: Heizung aktiv"
+              "gas_hot_water_active": "Gaskessel: Warmwasser aktiv",
+              "gas_heating_active": "Gaskessel: Heizung aktiv"
             },
             "data_description": {
               "fixed_costs_daily": "Optional, inkl. Steuern: Grundgebühr und Netzentgelte abzüglich einer festen Gutschrift pro Tag (darf negativ sein).",
@@ -70,9 +70,9 @@
               "heat_pump_devices": "Jede Marke: ein oder mehrere Energiesensoren (Integration der Wärmepumpe, Zähler oder Steckdose, z. B. Verdichter und Heizstab). Fügt eine Wärmepumpen-Folie hinzu.",
               "heat_pump_heat_sensor": "Optional: Energiesensoren für die gelieferte Wärme (oft getrennt für Heizung und Warmwasser; beide wählen). Ergänzt den COP.",
               "gas_base_per_day": "Optional, in Ihrer Gaseinheit (z. B. 0,4 m³). Teilt Gas in Heizung und Rest. Leer: pro Monat geschätzt aus dem Verlauf gegenüber den Gradtagen.",
-              "gas_use": "Nur Warmwasser und Kochen: für ein anders beheiztes Haus (z. B. Wärmepumpe); alles Gas zählt dann als Warmwasser und Kochen. Sonst werden Heizung und Warmwasser pro Monat aus dem Wetterverlauf getrennt oder aus dem Kesselstatus unten gemessen.",
-              "gas_hot_water_active": "Optional: der Warmwasserstatus des Kessels (z. B. OpenTherm). Damit und/oder mit dem Heizstatus wird Gas stündlich nach dem tatsächlichen Betrieb aufgeteilt statt aus dem Wetter geschätzt. Ein Sensor summiert die Stunden; er wird verwendet, sobald er mindestens 7 Tage eines Monats gemessen hat.",
-              "gas_heating_active": "Optional: der Heizstatus des Kessels (Binärsensor) oder ein Thermostat (zählt als Heizen, solange es „heizt“ meldet)."
+              "gas_use": "Nur Warmwasser und Kochen: für ein anders beheiztes Haus (z. B. Wärmepumpe); alles Gas zählt dann als Warmwasser und Kochen. Sonst werden Heizung und Warmwasser pro Monat aus dem Wetterverlauf getrennt oder aus dem Gaskesselstatus unten gemessen.",
+              "gas_hot_water_active": "Optional: der Warmwasserstatus des Gaskessels (z. B. OpenTherm). Damit und/oder mit dem Heizstatus wird Gas stündlich nach dem tatsächlichen Betrieb aufgeteilt statt aus dem Wetter geschätzt. Ein Sensor summiert die Stunden; er wird verwendet, sobald er mindestens 7 Tage eines Monats gemessen hat.",
+              "gas_heating_active": "Optional: der Heizstatus des Gaskessels (Binärsensor) oder ein Thermostat (zählt als Heizen, solange es „heizt“ meldet)."
             }
           },
           "climate": {
@@ -203,10 +203,10 @@
   "entity": {
     "sensor": {
       "hot_water_time": {
-        "name": "Kessel Warmwasser-Laufzeit"
+        "name": "Gaskessel Warmwasser-Laufzeit"
       },
       "heating_time": {
-        "name": "Kessel Heizungs-Laufzeit"
+        "name": "Gaskessel Heizungs-Laufzeit"
       }
     }
   },

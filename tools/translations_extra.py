@@ -228,31 +228,31 @@ IT.update({
 EXTRA = {"es": ES, "it": IT}
 
 ES.update({
-    "Boiler: hot water active": "Caldera: agua caliente activa",
-    "Optional: the boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.": "Opcional: el estado de agua caliente de la caldera (p. ej. OpenTherm). Con este y/o el estado de calefacción, el gas se reparte por horas según lo que hacía la caldera, en lugar de estimarse a partir del tiempo. Un sensor suma las horas; se usa en cuanto ha medido al menos 7 días de un mes.",
-    "Boiler: heating active": "Caldera: calefacción activa",
-    "Optional: the boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).": "Opcional: el estado de calefacción de la caldera (sensor binario), o un termostato (cuenta como calefacción mientras indique que calienta).",
-    "Boiler hot water on-time": "Tiempo de agua caliente de la caldera",
-    "Boiler heating on-time": "Tiempo de calefacción de la caldera",
+    "Gas boiler: hot water active": "Caldera de gas: agua caliente activa",
+    "Optional: the gas boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.": "Opcional: el estado de agua caliente de la caldera de gas (p. ej. OpenTherm). Con este y/o el estado de calefacción, el gas se reparte por horas según lo que hacía la caldera, en lugar de estimarse a partir del tiempo. Un sensor suma las horas; se usa en cuanto ha medido al menos 7 días de un mes.",
+    "Gas boiler: heating active": "Caldera de gas: calefacción activa",
+    "Optional: the gas boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).": "Opcional: el estado de calefacción de la caldera de gas (sensor binario), o un termostato (cuenta como calefacción mientras indique que calienta).",
+    "Gas boiler hot water on-time": "Tiempo de agua caliente de la caldera de gas",
+    "Gas boiler heating on-time": "Tiempo de calefacción de la caldera de gas",
 })
 IT.update({
-    "Boiler: hot water active": "Caldaia: acqua calda attiva",
-    "Optional: the boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.": "Facoltativo: lo stato acqua calda della caldaia (ad es. OpenTherm). Con questo e/o lo stato riscaldamento, il gas viene ripartito ora per ora secondo ciò che faceva la caldaia, invece di essere stimato dal meteo. Un sensore somma le ore; viene usato non appena ha misurato almeno 7 giorni di un mese.",
-    "Boiler: heating active": "Caldaia: riscaldamento attivo",
-    "Optional: the boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).": "Facoltativo: lo stato riscaldamento della caldaia (sensore binario), oppure un termostato (conta come riscaldamento finché segnala che sta riscaldando).",
-    "Boiler hot water on-time": "Tempo acqua calda caldaia",
-    "Boiler heating on-time": "Tempo riscaldamento caldaia",
+    "Gas boiler: hot water active": "Caldaia a gas: acqua calda attiva",
+    "Optional: the gas boiler's hot-water status (e.g. OpenTherm). With this and/or the heating status, gas is split per hour from what the boiler was doing instead of being estimated from the weather. A sensor adds up the hours; it is used once it has measured at least 7 days of a month.": "Facoltativo: lo stato acqua calda della caldaia a gas (ad es. OpenTherm). Con questo e/o lo stato riscaldamento, il gas viene ripartito ora per ora secondo ciò che faceva la caldaia, invece di essere stimato dal meteo. Un sensore somma le ore; viene usato non appena ha misurato almeno 7 giorni di un mese.",
+    "Gas boiler: heating active": "Caldaia a gas: riscaldamento attivo",
+    "Optional: the gas boiler's central-heating status (binary sensor), or a thermostat (counts as heating while it reports heating).": "Facoltativo: lo stato riscaldamento della caldaia a gas (sensore binario), oppure un termostato (conta come riscaldamento finché segnala che sta riscaldando).",
+    "Gas boiler hot water on-time": "Tempo acqua calda caldaia a gas",
+    "Gas boiler heating on-time": "Tempo riscaldamento caldaia a gas",
 })
 
 ES.update({
     "Gas used for": "Gas usado para",
-    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the boiler's status below.": "Solo agua caliente y cocina: para una casa que se calienta de otra forma (p. ej. una bomba de calor); todo el gas cuenta entonces como agua caliente y cocina. Si no, calefacción y agua caliente se separan cada mes según cómo sigue el gas al tiempo, o se miden con el estado de la caldera de abajo.",
+    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the gas boiler's status below.": "Solo agua caliente y cocina: para una casa que se calienta de otra forma (p. ej. una bomba de calor); todo el gas cuenta entonces como agua caliente y cocina. Si no, calefacción y agua caliente se separan cada mes según cómo sigue el gas al tiempo, o se miden con el estado de la caldera de gas de abajo.",
     "Heating and hot water": "Calefacción y agua caliente",
     "Only hot water and cooking": "Solo agua caliente y cocina",
 })
 IT.update({
     "Gas used for": "Gas usato per",
-    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the boiler's status below.": "Solo acqua calda e cucina: per una casa riscaldata in altro modo (ad es. una pompa di calore); tutto il gas conta allora come acqua calda e cucina. Altrimenti riscaldamento e acqua calda vengono separati ogni mese da come il gas segue il meteo, oppure misurati dallo stato della caldaia qui sotto.",
+    "Only hot water and cooking: for a home heated otherwise (e.g. a heat pump); all gas then counts as hot water and cooking. Otherwise heating and hot water are split per month from how gas follows the weather, or measured from the gas boiler's status below.": "Solo acqua calda e cucina: per una casa riscaldata in altro modo (ad es. una pompa di calore); tutto il gas conta allora come acqua calda e cucina. Altrimenti riscaldamento e acqua calda vengono separati ogni mese da come il gas segue il meteo, oppure misurati dallo stato della caldaia a gas qui sotto.",
     "Heating and hot water": "Riscaldamento e acqua calda",
     "Only hot water and cooking": "Solo acqua calda e cucina",
 })
