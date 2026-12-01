@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- Home in Review now has a category for the Marketplace: energy meters and monitoring.
+
 ## 0.6.0
 
 **New**
