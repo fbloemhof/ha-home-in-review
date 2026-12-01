@@ -19,10 +19,11 @@ Install from the Marketplace (Home Assistant 2026.11+), restart, then add the in
 
 ## Built with AI
 
-This integration was designed and written together with an AI coding assistant
-([Claude Code](https://claude.com/claude-code) by Anthropic). A human (the maintainer) chose the features,
-tested every version on a real Home Assistant installation and reviews every change. Commits written with AI
-help are marked with a `Co-Authored-By: Claude` line. If something looks wrong, it may well be. Please report it.
+[Claude Code](https://claude.com/claude-code), an AI coding assistant by Anthropic, wrote most of the code and
+documentation. The maintainer decides what the project should do and uses it at home. Claude also helps with
+maintenance: it can answer issues, and make and release changes, without the maintainer checking each step first.
+Commits written with AI help are marked with a `Co-Authored-By: Claude` line. If something looks wrong, it may well
+be. Please report it.
 
 ## What you get
 
