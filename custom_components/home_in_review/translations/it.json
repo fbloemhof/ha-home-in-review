@@ -39,7 +39,8 @@
               "year_start_month": "Il riepilogo annuale inizia a",
               "admin_only": "Solo gli amministratori possono vedere i resoconti",
               "open_latest_month": "Apri di default il resoconto più recente",
-              "default_theme": "Tema predefinito"
+              "default_theme": "Tema predefinito",
+              "hidden_slides": "Nascondi diapositive"
             },
             "data_description": {
               "notify_services": "La notifica apre il resoconto.",
@@ -47,7 +48,8 @@
               "year_start_month": "Gennaio per l'anno solare; ad esempio luglio per una stagione di riscaldamento o il mese in cui inizia il contratto energetico.",
               "admin_only": "Disattivato: ogni utente di Home Assistant in casa può aprirli (mostrano consumi, costi e uso degli ambienti).",
               "open_latest_month": "Disattivato: cliccando sulla voce della barra laterale si mostra il riepilogo di tutti i mesi. Attivato: apre direttamente il resoconto del mese più recente; il riepilogo resta raggiungibile da un resoconto.",
-              "default_theme": "Usato finché qualcuno sceglie un altro tema alla fine di un resoconto (memorizzato per browser)."
+              "default_theme": "Usato finché qualcuno sceglie un altro tema alla fine di un resoconto (memorizzato per browser).",
+              "hidden_slides": "Diapositive che non vuoi vedere, nei resoconti mensili e nel riepilogo annuale. I dati vengono comunque raccolti, quindi puoi mostrarle di nuovo in qualsiasi momento."
             }
           },
           "energy": {
@@ -191,6 +193,24 @@
         "night": "Notte",
         "mono": "Bianco e nero",
         "ha": "Home Assistant (segue il tuo tema di Home Assistant)"
+      }
+    },
+    "slide": {
+      "options": {
+        "story": "In breve (riassunto IA)",
+        "energy": "Elettricità",
+        "cost": "Costi",
+        "solar": "Solare",
+        "battery": "Batterie",
+        "devices": "Dove è andata (dispositivi)",
+        "heatpump": "Pompa di calore",
+        "car": "Auto",
+        "rhythm": "Ritmo quotidiano",
+        "weather": "Meteo",
+        "indoor": "Interni",
+        "water": "Acqua",
+        "gas": "Gas",
+        "custom": "I tuoi dati"
       }
     },
     "gas_use": {

@@ -225,6 +225,23 @@ IT.update({
     "November to February count ×1.1, March and October ×1.0, April to September ×0.8: the weighting commonly used in the Netherlands to compare gas use. Earlier months are updated automatically.": "Da novembre a febbraio ×1,1, marzo e ottobre ×1,0, da aprile a settembre ×0,8. I mesi precedenti vengono aggiornati automaticamente.",
 })
 
+ES.update({
+    "Hide slides": "Ocultar diapositivas",
+    "Slides you don't want to see, in the monthly reports and the year review. The figures are still collected, so you can show them again at any time.": "Diapositivas que no quieres ver, en los informes mensuales y el resumen anual. Las cifras se siguen recopilando, así que puedes volver a mostrarlas cuando quieras.",
+    "In short (AI summary)": "En resumen (resumen de IA)", "Electricity": "Electricidad", "Costs": "Costes", "Solar": "Solar",
+    "Batteries": "Baterías", "Where it went (devices)": "Adónde fue (aparatos)", "Heat pump": "Bomba de calor", "Car": "Coche",
+    "Daily rhythm": "Ritmo diario", "Weather": "Tiempo", "Indoors": "Interior", "Water": "Agua", "Gas": "Gas",
+    "Your figures": "Tus cifras",
+})
+IT.update({
+    "Hide slides": "Nascondi diapositive",
+    "Slides you don't want to see, in the monthly reports and the year review. The figures are still collected, so you can show them again at any time.": "Diapositive che non vuoi vedere, nei resoconti mensili e nel riepilogo annuale. I dati vengono comunque raccolti, quindi puoi mostrarle di nuovo in qualsiasi momento.",
+    "In short (AI summary)": "In breve (riassunto IA)", "Electricity": "Elettricità", "Costs": "Costi", "Solar": "Solare",
+    "Batteries": "Batterie", "Where it went (devices)": "Dove è andata (dispositivi)", "Heat pump": "Pompa di calore", "Car": "Auto",
+    "Daily rhythm": "Ritmo quotidiano", "Weather": "Meteo", "Indoors": "Interni", "Water": "Acqua", "Gas": "Gas",
+    "Your figures": "I tuoi dati",
+})
+
 EXTRA = {"es": ES, "it": IT}
 
 ES.update({

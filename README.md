@@ -96,8 +96,9 @@ Manual install: copy `custom_components/home_in_review` into your `config/custom
 
 - **Settings**, one form with collapsible sections:
   - **Schedule and notifications**: notify services (the notification opens the report), the day and time last
-    month's report is made (default the 1st at 07:00), the month the year review starts, and whether only
-    administrators can view the reports.
+    month's report is made (default the 1st at 07:00), the month the year review starts, whether only
+    administrators can view the reports, and slides you'd rather not see (hidden in the monthly reports and the
+    year review; the figures are still collected).
   - **Energy, costs and heat pump**: fixed costs per day and/or month (including tax); the largest plausible
     grid use per hour (meter jumps above it are skipped as glitches; default 25 kWh, roughly a 3 × 35 A
     connection; 3 × 25 A is about 17 kWh). For a heat pump of any brand: one or more energy sensors for its

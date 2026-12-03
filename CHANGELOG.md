@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- Option **Hide slides** (Settings → Schedule and notifications): pick the slides you don't want to see, such as
+  Daily rhythm or Weather. They are left out of the monthly reports, the year review and the slide navigation.
+  The figures are still collected, so a slide comes back as soon as you un-hide it.
+
 ## 0.6.1
 
 **Fixed**

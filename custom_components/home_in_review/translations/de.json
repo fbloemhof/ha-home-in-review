@@ -39,7 +39,8 @@
               "year_start_month": "Jahresrückblick beginnt im",
               "admin_only": "Nur Administratoren dürfen die Berichte sehen",
               "open_latest_month": "Standardmäßig den aktuellsten Bericht öffnen",
-              "default_theme": "Standarddesign"
+              "default_theme": "Standarddesign",
+              "hidden_slides": "Folien ausblenden"
             },
             "data_description": {
               "notify_services": "Die Benachrichtigung öffnet den Bericht.",
@@ -47,7 +48,8 @@
               "year_start_month": "Januar für ein Kalenderjahr; zum Beispiel Juli für eine Heizperiode oder den Beginn Ihres Energievertrags.",
               "admin_only": "Aus: jeder Home-Assistant-Benutzer im Haushalt kann sie öffnen (sie zeigen Energieverbrauch, Kosten und Raumnutzung).",
               "open_latest_month": "Aus: ein Klick auf den Eintrag in der Seitenleiste zeigt die Übersicht aller Monate. Ein: öffnet direkt den Bericht des aktuellsten Monats; die Übersicht bleibt aus einem Bericht heraus erreichbar.",
-              "default_theme": "Gilt, bis jemand am Ende eines Berichts ein anderes Design wählt (pro Browser gespeichert)."
+              "default_theme": "Gilt, bis jemand am Ende eines Berichts ein anderes Design wählt (pro Browser gespeichert).",
+              "hidden_slides": "Folien, die Sie nicht sehen möchten, in den Monatsberichten und im Jahresrückblick. Die Zahlen werden weiterhin erfasst, Sie können sie jederzeit wieder einblenden."
             }
           },
           "energy": {
@@ -191,6 +193,24 @@
         "night": "Nacht",
         "mono": "Schwarz-weiß",
         "ha": "Home Assistant (folgt Ihrem Home-Assistant-Design)"
+      }
+    },
+    "slide": {
+      "options": {
+        "story": "Kurz gesagt (KI-Zusammenfassung)",
+        "energy": "Strom",
+        "cost": "Kosten",
+        "solar": "Sonne",
+        "battery": "Batterien",
+        "devices": "Wohin er ging (Geräte)",
+        "heatpump": "Wärmepumpe",
+        "car": "Auto",
+        "rhythm": "Tagesrhythmus",
+        "weather": "Wetter",
+        "indoor": "Drinnen",
+        "water": "Wasser",
+        "gas": "Gas",
+        "custom": "Eigene Kennzahlen"
       }
     },
     "gas_use": {

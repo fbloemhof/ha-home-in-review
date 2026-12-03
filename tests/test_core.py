@@ -365,6 +365,22 @@ def test_trend_bars_link_to_months():
     assert 'data-go="2026-07"' in year                                      # year bars open the month
 
 
+def test_hidden_slides():
+    from hir.options import sanitize
+
+    docs = _year_docs()
+    full = R.render_month("2026-05", docs, "en", None, 1)
+    assert 'id="energy"' in full and 'id="rhythm"' in full
+    html = R.render_month("2026-05", docs, "en", None, 1, "auto", frozenset({"rhythm", "energy"}))
+    assert 'id="rhythm"' not in html and 'href="#rhythm"' not in html and 'id="energy"' not in html
+    assert 'id="cover"' in html and 'id="about"' in html                      # always shown
+    year = R.render_year("2026-01", docs, "en", None, 1, "auto", frozenset({"energy"}))
+    assert 'id="energy"' not in year and 'id="cover"' in year
+    # unknown ids and the cover can't be hidden; order follows the report
+    assert sanitize({"hidden_slides": ["rhythm", "cover", "nope", "energy"]})["hidden_slides"] == ["energy", "rhythm"]
+    assert "hidden_slides" not in sanitize({"hidden_slides": "rhythm"})
+
+
 def test_degree_day_options():
     from hir import weather
 

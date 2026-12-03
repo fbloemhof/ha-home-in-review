@@ -38,6 +38,7 @@ from .const import (
     CONF_GAS_CH,
     CONF_GAS_DHW,
     CONF_GAS_USE,
+    CONF_HIDDEN_SLIDES,
     CONF_HP_DEVICES,
     CONF_HP_HEAT,
     CONF_MAX_HOURLY_KWH,
@@ -60,6 +61,7 @@ from .const import (
     DOMAIN,
     GAS_USES,
     NAME,
+    SLIDES,
 )
 from .extras import TILE_TYPES
 from .net import check_url
@@ -105,7 +107,8 @@ def _suggest(value: Any) -> dict:
 
 # Settings form: one form with collapsible sections; key -> fields in that section.
 SECTIONS = {
-    "general": [CONF_NOTIFY, CONF_REPORT_DAY, CONF_REPORT_TIME, CONF_YEAR_START, CONF_THEME, CONF_ADMIN_ONLY, CONF_OPEN_LATEST],
+    "general": [CONF_NOTIFY, CONF_REPORT_DAY, CONF_REPORT_TIME, CONF_YEAR_START, CONF_THEME, CONF_ADMIN_ONLY, CONF_OPEN_LATEST,
+                CONF_HIDDEN_SLIDES],
     "energy": [CONF_FIXED_DAILY, CONF_FIXED_MONTHLY, CONF_MAX_HOURLY_KWH, CONF_GAS_USE, CONF_GAS_BASE, CONF_GAS_DHW, CONF_GAS_CH,
                CONF_HP_DEVICES, CONF_HP_HEAT],
     "climate": [CONF_EXCLUDED_AREAS, CONF_OUTDOOR_SENSOR, CONF_RAIN_SENSOR, CONF_USE_OPEN_METEO, CONF_DD_BASE, CONF_DD_WEIGHTED],
@@ -182,6 +185,9 @@ class HomeInReviewOptionsFlow(OptionsFlow):
                                               mode=selector.SelectSelectorMode.DROPDOWN)),
             vol.Required(CONF_ADMIN_ONLY, default=bool(o.get(CONF_ADMIN_ONLY, False))): selector.BooleanSelector(),
             vol.Required(CONF_OPEN_LATEST, default=bool(o.get(CONF_OPEN_LATEST, False))): selector.BooleanSelector(),
+            vol.Optional(CONF_HIDDEN_SLIDES, default=o.get(CONF_HIDDEN_SLIDES, [])): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(SLIDES), multiple=True, translation_key="slide",
+                                              mode=selector.SelectSelectorMode.DROPDOWN)),
         })
         energy = vol.Schema({
             vol.Optional(CONF_FIXED_DAILY, description=_suggest(o.get(CONF_FIXED_DAILY))): selector.NumberSelector(

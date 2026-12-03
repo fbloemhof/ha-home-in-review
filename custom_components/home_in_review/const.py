@@ -9,6 +9,10 @@ CONF_NOTIFY = "notify_services"
 CONF_ADMIN_ONLY = "admin_only"
 CONF_OPEN_LATEST = "open_latest_month"
 CONF_THEME = "default_theme"
+CONF_HIDDEN_SLIDES = "hidden_slides"
+# Slides that can be hidden (ids shared by the month report and the year review; cover and about always show).
+SLIDES = ("story", "energy", "cost", "solar", "battery", "devices", "heatpump", "car", "rhythm", "weather", "indoor",
+          "water", "gas", "custom")
 CONF_REPORT_DAY = "report_day"
 CONF_REPORT_TIME = "report_time"
 CONF_EXCLUDED_AREAS = "excluded_areas"

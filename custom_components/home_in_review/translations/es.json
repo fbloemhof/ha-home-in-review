@@ -39,7 +39,8 @@
               "year_start_month": "El resumen anual empieza en",
               "admin_only": "Solo los administradores pueden ver los informes",
               "open_latest_month": "Abrir por defecto el informe más reciente",
-              "default_theme": "Tema predeterminado"
+              "default_theme": "Tema predeterminado",
+              "hidden_slides": "Ocultar diapositivas"
             },
             "data_description": {
               "notify_services": "La notificación abre el informe.",
@@ -47,7 +48,8 @@
               "year_start_month": "Enero para un año natural; por ejemplo julio para una temporada de calefacción o el mes en que empieza tu contrato de energía.",
               "admin_only": "Desactivado: cualquier usuario de Home Assistant del hogar puede abrirlos (muestran consumo, costes y uso de las estancias).",
               "open_latest_month": "Desactivado: al hacer clic en el elemento de la barra lateral se muestra el resumen de todos los meses. Activado: abre directamente el informe del mes más reciente; el resumen sigue siendo accesible desde un informe.",
-              "default_theme": "Se usa hasta que alguien elige otro tema al final de un informe (se recuerda por navegador)."
+              "default_theme": "Se usa hasta que alguien elige otro tema al final de un informe (se recuerda por navegador).",
+              "hidden_slides": "Diapositivas que no quieres ver, en los informes mensuales y el resumen anual. Las cifras se siguen recopilando, así que puedes volver a mostrarlas cuando quieras."
             }
           },
           "energy": {
@@ -191,6 +193,24 @@
         "night": "Noche",
         "mono": "Blanco y negro",
         "ha": "Home Assistant (sigue tu tema de Home Assistant)"
+      }
+    },
+    "slide": {
+      "options": {
+        "story": "En resumen (resumen de IA)",
+        "energy": "Electricidad",
+        "cost": "Costes",
+        "solar": "Solar",
+        "battery": "Baterías",
+        "devices": "Adónde fue (aparatos)",
+        "heatpump": "Bomba de calor",
+        "car": "Coche",
+        "rhythm": "Ritmo diario",
+        "weather": "Tiempo",
+        "indoor": "Interior",
+        "water": "Agua",
+        "gas": "Gas",
+        "custom": "Tus cifras"
       }
     },
     "gas_use": {

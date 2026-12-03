@@ -555,6 +555,28 @@ _gen["data_description"]["default_theme"] = t(
     "Geldt tot iemand onderaan een rapport een ander thema kiest (dat wordt per browser onthouden).",
     "Gilt, bis jemand am Ende eines Berichts ein anderes Design wählt (pro Browser gespeichert).",
     "Utilisé jusqu'à ce qu'un lecteur choisisse un autre thème en fin de rapport (mémorisé par navigateur).")
+_gen["data"]["hidden_slides"] = t("Hide slides", "Dia's verbergen", "Folien ausblenden", "Masquer des diapositives")
+_gen["data_description"]["hidden_slides"] = t(
+    "Slides you don't want to see, in the monthly reports and the year review. The figures are still collected, so you can show them again at any time.",
+    "Dia's die je niet wilt zien, in de maandrapporten en het jaaroverzicht. De cijfers worden wel verzameld, dus je kunt ze altijd weer tonen.",
+    "Folien, die Sie nicht sehen möchten, in den Monatsberichten und im Jahresrückblick. Die Zahlen werden weiterhin erfasst, Sie können sie jederzeit wieder einblenden.",
+    "Diapositives que vous ne voulez pas voir, dans les rapports mensuels et le bilan annuel. Les chiffres sont toujours collectés : vous pouvez les réafficher à tout moment.")
+SLIDE_NAMES = {
+    "story": t("In short (AI summary)", "In het kort (AI-samenvatting)", "Kurz gesagt (KI-Zusammenfassung)", "En bref (résumé IA)"),
+    "energy": t("Electricity", "Stroom", "Strom", "Électricité"),
+    "cost": t("Costs", "Kosten", "Kosten", "Coûts"),
+    "solar": t("Solar", "Zon", "Sonne", "Solaire"),
+    "battery": t("Batteries", "Batterijen", "Batterien", "Batteries"),
+    "devices": t("Where it went (devices)", "Waar ging het heen (apparaten)", "Wohin er ging (Geräte)", "Où est-elle allée (appareils)"),
+    "heatpump": t("Heat pump", "Warmtepomp", "Wärmepumpe", "Pompe à chaleur"),
+    "car": t("Car", "Auto", "Auto", "Voiture"),
+    "rhythm": t("Daily rhythm", "Dagritme", "Tagesrhythmus", "Rythme quotidien"),
+    "weather": t("Weather", "Weer", "Wetter", "Météo"),
+    "indoor": t("Indoors", "Binnen", "Drinnen", "À l'intérieur"),
+    "water": t("Water", "Water", "Wasser", "Eau"),
+    "gas": t("Gas", "Gas", "Gas", "Gaz"),
+    "custom": t("Your figures", "Eigen cijfers", "Eigene Kennzahlen", "Vos chiffres"),
+}
 THEME_NAMES = {
     "auto": t("Automatic (follows light/dark)", "Automatisch (volgt licht/donker)", "Automatisch (hell/dunkel)", "Automatique (clair/sombre)"),
     "light": t("Light", "Licht", "Hell", "Clair"),
@@ -641,6 +663,7 @@ for lang in LANGS:
             "month": {"options": {str(i + 1): m for i, m in enumerate(MONTHS[lang])}},
             "tile_type": {"options": {k: v[lang] for k, v in TILE.items()}},
             "theme": {"options": {k: v[lang] for k, v in THEME_NAMES.items()}},
+            "slide": {"options": {k: v[lang] for k, v in SLIDE_NAMES.items()}},
             "gas_use": {"options": {k: v[lang] for k, v in GAS_USE.items()}},
         },
         "entity": {"sensor": {k: {"name": v[lang]} for k, v in ENTITY.items()}},

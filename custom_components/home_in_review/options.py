@@ -26,6 +26,7 @@ from .const import (
     CONF_GAS_CH,
     CONF_GAS_DHW,
     CONF_GAS_USE,
+    CONF_HIDDEN_SLIDES,
     CONF_HP_DEVICES,
     CONF_HP_HEAT,
     CONF_MAX_HOURLY_KWH,
@@ -43,6 +44,7 @@ from .const import (
     CONF_USE_OPEN_METEO,
     CONF_YEAR_START,
     GAS_USES,
+    SLIDES,
 )
 from .extras import TILE_TYPES
 from .net import check_url
@@ -111,6 +113,8 @@ def sanitize(raw: dict) -> dict:
         o[CONF_USE_OPEN_METEO] = bool(raw[CONF_USE_OPEN_METEO])
     if raw.get(CONF_OPEN_LATEST) is not None:
         o[CONF_OPEN_LATEST] = bool(raw[CONF_OPEN_LATEST])
+    if isinstance(raw.get(CONF_HIDDEN_SLIDES), list):
+        o[CONF_HIDDEN_SLIDES] = [x for x in SLIDES if x in raw[CONF_HIDDEN_SLIDES]]
     for k, lo, hi in ((CONF_GAS_BASE, 0, 1000), (CONF_FIXED_DAILY, -100, 100), (CONF_FIXED_MONTHLY, -1000, 10000), (CONF_MAX_HOURLY_KWH, 1, 1000)):
         if (v := _number(raw.get(k), lo, hi)) is not None:
             o[k] = v

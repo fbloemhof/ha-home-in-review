@@ -621,8 +621,9 @@ def peak_stat(L: Lang, label: str, p: dict | None) -> str:
 
 
 class Page:
-    def __init__(self, L: Lang, ym: str, docs: dict[str, dict]):
+    def __init__(self, L: Lang, ym: str, docs: dict[str, dict], hidden: frozenset[str] = frozenset()):
         self.L = L
+        self.hidden = hidden  # slide ids the user chose to hide (option hidden_slides)
         self.ym = ym
         self.doc = docs[ym]
         self.docs = docs
@@ -703,6 +704,8 @@ class Page:
         return f'<div class="stat"><div class="l">{esc(label)}</div><div class="v">{split_unit(value)}</div>{c}</div>'
 
     def add(self, sid: str, label: str, wm: str, body: str, cls: str = "") -> None:
+        if sid in self.hidden:
+            return
         n = len(self.slides) + 1
         mark = icon(wm, "ic wm") if sid != "cover" else ""
         self.slides.append((sid, label, f'<section class="slide {cls}" id="{sid}">{mark}{body}<div class="pg">{n:02d}</div></section>', wm))
@@ -722,11 +725,11 @@ def _get(fn):
 
 # ============================================================================ month report
 def render_month(ym: str, docs: dict[str, dict], lang: str = "en", home_name: str | None = None,
-                 start_month: int = 1, theme: str = "auto") -> str:
+                 start_month: int = 1, theme: str = "auto", hidden: frozenset[str] = frozenset()) -> str:
     d = docs[ym]
     u = d["units"]
     L = Lang(lang, u.get("currency", "EUR"))
-    P = Page(L, ym, docs)
+    P = Page(L, ym, docs, hidden)
     y, m = d["period"]["year"], d["period"]["month"]
     mname = L.month(m)
     e = d.get("energy") or {}
@@ -1437,7 +1440,7 @@ def month_bars(L: Lang, months: list[str], cur: list[float | None], prev: list[f
 
 
 def render_year(key: str, docs: dict[str, dict], lang: str = "en", home_name: str | None = None,
-                start_month: int = 1, theme: str = "auto") -> str:
+                start_month: int = 1, theme: str = "auto", hidden: frozenset[str] = frozenset()) -> str:
     months = year_months(key)
     prev_key = prev_ym(key, 12)
     prev_months = year_months(prev_key)
@@ -1446,7 +1449,7 @@ def render_year(key: str, docs: dict[str, dict], lang: str = "en", home_name: st
         raise KeyError(key)
     u = docs[have[-1]]["units"]
     L = Lang(lang, u.get("currency", "EUR"))
-    P = Page(L, have[-1], docs)
+    P = Page(L, have[-1], docs, hidden)
     tu = u.get("temperature", "°C")
     label = year_label(key)
     complete = len(have) == 12
