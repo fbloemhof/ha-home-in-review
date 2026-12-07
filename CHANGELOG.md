@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0b2 (beta)
+## 0.7.0b3 (beta)
 
 A test version for the share card, especially on iPhone. Turn on beta versions for Home in Review to get it;
 0.7.0 follows on 21 December.

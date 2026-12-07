@@ -223,6 +223,7 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
 .shx .full p{text-align:center}
 /* Phones: the whole sheet fits on one screen; a smaller preview, no intro, tighter controls. */
 @media (max-width:700px){.shx .sheet{gap:14px}.shx canvas{width:auto;max-width:88vw;height:32vh;max-height:none;border-radius:14px}
+ .shx{align-items:flex-start}.shx .sheet{margin:0 auto}
  .shx .side{gap:12px}.shx h2{font-size:22px}.shx .intro{display:none}.shx .row{gap:6px}.shx .row>span{font-size:12px}
  .shx .seg button{padding:6px 8px}.shx .chips{gap:6px}.shx .chips button{padding:5px 10px}
  .shx .main{padding:10px 18px}.shx .sec{padding:9px 16px}}
@@ -315,7 +316,13 @@ function render(){box.textContent='';const cv=el('canvas',{width:1080,height:108
   el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
   el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
   el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
-  el('div',{className:'acts'},[save,close])])]))}
+  el('div',{className:'acts'},[save,close])])]));sizePreview()}
+/* Phones: the preview takes whatever height the controls leave (up to the screen width), so there is no empty
+   band above it on tall screens and the sheet still fits on short ones. */
+function sizePreview(){const cv=box&&box.querySelector('.sheet canvas'),side=box&&box.querySelector('.side');if(!cv||!side)return;
+ if(!matchMedia('(max-width:700px)').matches){cv.style.height='';return}
+ const cs=getComputedStyle(box),avail=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-side.offsetHeight-14;
+ const byWidth=box.clientWidth*.88*cv.height/cv.width;cv.style.height=Math.round(Math.max(160,Math.min(avail,byWidth)))+'px'}
 /* The phone's own share sheet (save to photos, messengers, ...) where the browser or app offers it. Called
    straight from the click: the share sheet needs that user gesture, so the PNG is made synchronously. */
 function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);
@@ -336,13 +343,13 @@ function full(cv,save){const url=cv.toDataURL('image/png');box.textContent='';
  const dl=el('a',{className:save?'sec':'main',href:url,download:D.file,textContent:t.share_download});
  box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?savedText():t.share_hold}),
   el('div',{className:'acts'},[dl,back])]));if(save)dl.click()}
-function hide(){if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');removeEventListener('keydown',esc,true)}
+function hide(){if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');removeEventListener('resize',sizePreview);removeEventListener('keydown',esc,true)}
 /* While the card is open, keys must not page through the report behind it. */
 function esc(e){if(e.key==='Escape'){e.stopPropagation();hide()}else if(['ArrowLeft','ArrowRight','PageUp','PageDown','[',']'].includes(e.key))e.stopPropagation()}
 btn.onclick=()=>{if(box)return;if(!S.style)S.style=guessStyle();box=el('div',{className:'shx'});box.setAttribute('role','dialog');
  box.setAttribute('aria-modal','true');document.body.append(box);
  /* The report behind keeps still: its scroll snapping would otherwise take over the swipes in the card sheet. */
- document.documentElement.classList.add('shx-open');addEventListener('keydown',esc,true);
+ document.documentElement.classList.add('shx-open');addEventListener('resize',sizePreview);addEventListener('keydown',esc,true);
  const fonts=['600 40px Fraunces','italic 400 40px Fraunces','500 40px Fraunces','400 20px Inter','500 20px Inter'];
  Promise.all(fonts.map(f=>document.fonts.load(f))).catch(()=>{}).finally(()=>{if(box)render()})};
 })();
