@@ -8,5 +8,5 @@ PKG = Path(__file__).resolve().parent.parent / "custom_components" / "home_in_re
 pkg = types.ModuleType("hir")
 pkg.__path__ = [str(PKG)]
 sys.modules.setdefault("hir", pkg)
-for name in ("const", "i18n", "weather", "collector", "render"):
+for name in ("const", "i18n", "weather", "collector", "share", "render"):
     importlib.import_module(f"hir.{name}")

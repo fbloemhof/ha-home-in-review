@@ -1,4 +1,5 @@
 import asyncio
+import json
 from zoneinfo import ZoneInfo
 
 from hir import collector as C
@@ -592,3 +593,37 @@ def test_collector_boiler_from_mid_month():
     assert abs(g["hot_water"] - g["amount"] / 4) < 1e-6 and abs(g["heating"] - g["amount"] * 3 / 4) < 1e-6
     html = R.render_month("2026-02", {"2026-02": doc}, "nl", None, 1)
     assert "sinds 10 feb" in html
+
+
+def _share_json(html):
+    return json.loads(html.split('<script type="application/json" id="hir-share">')[1].split("</script>")[0])
+
+
+def test_share_card_payload():
+    from hir import share as S
+    from hir.i18n import TEXTS
+    docs = _year_docs()
+    for lang in TEXTS:
+        missing = [k for k in S.FIGS if k != "chart" and f"ch_{k}" not in TEXTS[lang]]
+        assert not missing and "share_lead_y" in TEXTS[lang], lang
+    html = R.render_month("2026-05", docs, "nl", "Test", 1)
+    assert 'class="share"' in html
+    card = _share_json(html)
+    assert card["kind"] == "month" and card["big"] == "mei" and card["corner"] == "2026"
+    assert len(card["bars"]["elec"]) == 31 and card["figs"]["used"]["v"]
+    assert "Test" not in json.dumps(card, ensure_ascii=False)  # no home name on the card
+    year = _share_json(R.render_year("2026-01", docs, "en", "Test", 1))
+    assert year["kind"] == "year" and year["big"] == "2026" and len(year["bars"]["labels"]) == 12
+    assert "Test" not in json.dumps(year, ensure_ascii=False)
+    # A household with gas and without solar: gas is the headline, its chart and highlight are there.
+    d = json.loads(json.dumps(docs["2026-05"]))
+    d["energy"]["solar"] = 0
+    d["energy"]["self_sufficiency"] = None
+    d["gas"] = {"amount": 40.0, "unit": "m³", "per_day": 1.3, "daily": [{"d": f"2026-05-{i:02d}", "v": 1 + i % 3}
+                                                                       for i in range(1, 32)]}
+    p = S.month_payload(Lang("en"), d)
+    assert p["on"][0] == "gas" and "used" not in p["on"] and "own" not in p["figs"]
+    assert p["figs"]["gas"]["hl"] == "m³ of gas used" and p["bars"]["best_gas"] == "Most gas: 2 May, 3.0 m³"
+    # The data block can't end the script element early.
+    p["big"] = "</script><b>"
+    assert "</script><b>" not in S.share_block(p).split("</script>", 1)[0]

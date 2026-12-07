@@ -50,6 +50,8 @@ be. Please report it.
 Every figure is compared with the same month last year (when available) or the average of the last twelve
 months, with a small 13-month trend chart. A **year review** (January–December, or any other start month, for
 example a heating season) brings the months together with a bar per month next to last year.
+With **Share** at the top of a report you make an image of the month or year to post or send: a few headline
+figures and a bar chart, without names or location.
 
 There is **nothing to configure** to get started: the integration reads your energy dashboard and finds your
 indoor sensors through their areas. The report follows Home Assistant's language (English, Dutch, German,
@@ -167,6 +169,8 @@ Manual install: copy `custom_components/home_in_review` into your `config/custom
   the panel uses short-lived signed links). By default everyone with a login in your household can open them;
   with **Only administrators can view the reports** other users get no panel and no access.
 - Report pages load nothing from elsewhere and can't send anything (strict Content-Security-Policy).
+- The share card is drawn in your browser from figures already in the report and only contains totals (no home
+  name, location, room or device names). Nothing leaves Home Assistant until you save and send the image yourself.
 - Outside services, all optional except Open-Meteo, which you can switch off:
   - **Open-Meteo** receives your location **rounded to 0.1° (about 10 km)** and the dates.
   - **evcc**: only your own evcc, read-only.

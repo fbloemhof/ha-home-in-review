@@ -13,6 +13,7 @@ import math
 from collections.abc import Callable
 from typing import Any
 
+from . import share as card_share
 from .i18n import Lang
 
 esc = html.escape
@@ -347,6 +348,7 @@ ICONS = {
     "heatpump": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="4"/><path d="M10 8.5c1.5 1.2 1.5 2.3 0 3.5s-1.5 2.3 0 3.5"/><path d="M17 9v6"/>',
     "tiles": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/>',
     "cloud": '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z"/>',
+    "share": '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>',
 }
 
 
@@ -1313,15 +1315,16 @@ def render_month(ym: str, docs: dict[str, dict], lang: str = "en", home_name: st
     # ---------------------------------------------------------------- page
     nav = "".join(f'<a href="#{sid}" data-l="{esc(lab)}" aria-label="{esc(lab)}">{icon(ic)}</a>' for sid, lab, _, ic in P.slides)
     opts = "".join(f'<option value="{x}"{" selected" if x == ym else ""}>{esc(mlabel(x))}</option>' for x in reversed(months))
-    top = (f'<div class="topbar">{topbar_left(L)}<div class="mnav">'
+    card = card_share.month_payload(L, d)
+    top = (f'<div class="topbar">{topbar_left(L)}<div class="mnav">{card_share.share_button(L, card, icon("share"))}'
            + (f'<a href="#" class="prev" data-go="{prv}">‹</a>' if prv else "")
            + f'<select class="msel" aria-label="month">{opts}</select>'
            + (f'<a href="#" class="next" data-go="{nxt}">›</a>' if nxt else "") + "</div></div>")
     title = f"{L('title')} · {mname} {y}"
     return (f'<!doctype html><html lang="{L.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            f'<title>{esc(title)}</title>{theme_head(theme)}<style>{font_css()}{CSS}</style></head><body data-ym="{ym}">'
+            f'<title>{esc(title)}</title>{theme_head(theme)}<style>{font_css()}{CSS}{card_share.CSS}</style></head><body data-ym="{ym}">'
             f'<div class="bar"></div>{top}<nav class="nav">{nav}</nav>{"".join(s for _, _, s, _ in P.slides)}<div id="tip"></div>'
-            f'<script>{JS}</script></body></html>')
+            f'<script>{JS}</script>{card_share.share_block(card)}</body></html>')
 
 
 # ============================================================================ index
@@ -1631,8 +1634,10 @@ def render_year(key: str, docs: dict[str, dict], lang: str = "en", home_name: st
 <p class="note">{esc(L("year_about", n=len(have)))}</p><p style="font-size:15px">{mlinks}</p>
 <p class="note">{esc(L("made_with"))}</p><div class="mfoot">{"".join(links)}</div>''')
     nav = "".join(f'<a href="#{sid}" data-l="{esc(lab)}" aria-label="{esc(lab)}">{icon(ic)}</a>' for sid, lab, _, ic in P.slides)
-    top = f'<div class="topbar">{topbar_left(L)}<div class="mnav"><a href="#" data-go="{have[-1]}">{esc(L.month(int(have[-1][5:])))} {have[-1][:4]}</a></div></div>'
+    card = card_share.year_payload(L, label, months, docs, tu)
+    top = (f'<div class="topbar">{topbar_left(L)}<div class="mnav">{card_share.share_button(L, card, icon("share"))}'
+           f'<a href="#" data-go="{have[-1]}">{esc(L.month(int(have[-1][5:])))} {have[-1][:4]}</a></div></div>')
     return (f'<!doctype html><html lang="{L.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            f'<title>{esc(L("title"))} · {esc(label)}</title>{theme_head(theme)}<style>{font_css()}{CSS}</style></head><body>'
+            f'<title>{esc(L("title"))} · {esc(label)}</title>{theme_head(theme)}<style>{font_css()}{CSS}{card_share.CSS}</style></head><body>'
             f'<div class="bar"></div>{top}<nav class="nav">{nav}</nav>{"".join(s for _, _, s, _ in P.slides)}<div id="tip"></div>'
-            f'<script>{JS}</script></body></html>')
+            f'<script>{JS}</script>{card_share.share_block(card)}</body></html>')

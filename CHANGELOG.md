@@ -6,6 +6,12 @@
 - Option **Hide slides** (Settings → Schedule and notifications): pick the slides you don't want to see, such as
   Daily rhythm or Weather. They are left out of the monthly reports, the year review and the slide navigation.
   The figures are still collected, so a slide comes back as soon as you un-hide it.
+- **Share card** (#5): the **Share** button at the top of a monthly report or the year review makes an image with
+  a few headline figures: electricity used, your own solar share, cost, solar, gas, water per day and the outside
+  temperature, with a bar per month (or day) and one highlight such as your sunniest month. Square for a post or
+  tall for a story, in a night, light or mono style. With gas and no solar, gas is the headline. The card only has
+  totals: no home name, location, room or device names. Press and hold the image to save it (in the companion
+  app too), or use Download in a browser. The card is drawn in the page; nothing is sent anywhere.
 
 ## 0.6.1
 
