@@ -1437,3 +1437,6 @@ _share = {
 }
 for _l, _v in _share.items():
     TEXTS[_l].update(dict(zip(_SHARE_KEYS, _v, strict=True)))
+for _l, _t in {"en": "for Home Assistant", "nl": "voor Home Assistant", "de": "für Home Assistant",
+               "fr": "pour Home Assistant", "es": "para Home Assistant", "it": "per Home Assistant"}.items():
+    TEXTS[_l]["share_for_ha"] = _t

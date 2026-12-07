@@ -615,6 +615,7 @@ def test_share_card_payload():
     year = _share_json(R.render_year("2026-01", docs, "en", "Test", 1))
     assert year["kind"] == "year" and year["big"] == "2026" and len(year["bars"]["labels"]) == 12
     assert "Test" not in json.dumps(year, ensure_ascii=False)
+    assert year["t"]["for_ha"] == "for Home Assistant"
     # A household with gas and without solar: gas is the headline, its chart and highlight are there.
     d = json.loads(json.dumps(docs["2026-05"]))
     d["energy"]["solar"] = 0

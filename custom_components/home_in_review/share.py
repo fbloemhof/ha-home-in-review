@@ -93,6 +93,7 @@ def _texts(L: Lang, year: bool) -> dict:
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
     t["brand"] = L("title")
+    t["for_ha"] = L("share_for_ha")
     return t
 
 
@@ -266,6 +267,7 @@ function draw(cv){const c=cv.getContext('2d'),story=S.format==='story';[cv.width
  g=c.createRadialGradient(0,H,0,0,H,W*.9);g.addColorStop(0,T.glow2);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
  sp(c,0);c.textBaseline='alphabetic';
  brand(c,P,P-6,58,T);c.fillStyle=T.ink2;font(c,500,28,'Inter');c.fillText(t.brand,P+76,P+33);
+ const bw=c.measureText(t.brand).width;c.fillStyle=T.mut;font(c,400,28,'Inter');c.fillText(' · '+t.for_ha,P+76+bw,P+33);
  if(D.corner){c.fillStyle=T.mut;c.textAlign='right';c.fillText(D.corner,W-P,P+33);c.textAlign='left'}
  const year=D.kind==='year';let y=story?330:250;
  c.fillStyle=T.ink2;font(c,400,story?64:52,T.serif,true);c.fillText(D.lead,P-2,y);
