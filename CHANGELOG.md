@@ -15,11 +15,13 @@ A test version for the share card, especially on iPhone. Turn on beta versions f
   tall for a story, in a night, light or mono style. With gas and no solar, gas is the headline. The card only has
   totals: no home name, location, room or device names. **Share or save** opens your phone's own share menu
   (save to photos, send in a messenger) where the browser or app offers it; otherwise the same tap downloads the
-  image (the Android companion app has no share menu for web pages). The card is drawn in the page; nothing is
-  sent anywhere until you share it.
+  image: in the iPhone app that opens the share menu too, the Android app puts it in your Downloads folder. On a
+  phone the whole sheet fits on the screen. The card is drawn in the page; nothing is sent anywhere until you
+  share it.
 
 **Fixed**
 - In the iPhone app, the report's top bar no longer sits under the clock and the Dynamic Island or notch.
+- While the share sheet is open, the report behind it no longer scrolls along (two scroll bars, sluggish swiping).
 
 ## 0.6.1
 

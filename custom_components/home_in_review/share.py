@@ -326,10 +326,15 @@ function send(cv){if(!canShare())return full(cv,true);let f;try{f=pngFile(cv)}ca
 /* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
    long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
 /* Without a share menu (the Android companion app) one tap saves: the download starts from the same click. */
+/* What happened to the download: Android puts it in Downloads; iOS shows its own share menu instead, after which
+   press and hold (Save to Photos) is the way to save it again. */
+function savedText(){const ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return t.share_hold;
+ return/Android/i.test(ua)?t.share_saved_android:t.share_saved}
 function full(cv,save){const url=cv.toDataURL('image/png');box.textContent='';
  const back=el('button',{type:'button',className:'sec',textContent:t.share_close});back.onclick=render;
  const dl=el('a',{className:save?'sec':'main',href:url,download:D.file,textContent:t.share_download});
- box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?(/Android/i.test(navigator.userAgent)?t.share_saved_android:t.share_saved):t.share_hold}),
+ box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?savedText():t.share_hold}),
   el('div',{className:'acts'},[dl,back])]));if(save)dl.click()}
 function hide(){if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');removeEventListener('keydown',esc,true)}
 /* While the card is open, keys must not page through the report behind it. */
