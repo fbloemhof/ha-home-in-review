@@ -221,6 +221,11 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
 .shx .full{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
 .shx .full img{max-width:min(92vw,480px);max-height:76vh;border-radius:18px;-webkit-touch-callout:default;user-select:auto}
 .shx .full p{text-align:center}
+/* Phones: the whole sheet fits on one screen; a smaller preview, no intro, tighter controls. */
+@media (max-width:700px){.shx .sheet{gap:14px}.shx canvas{width:auto;max-width:88vw;height:32vh;max-height:none;border-radius:14px}
+ .shx .side{gap:12px}.shx h2{font-size:22px}.shx .intro{display:none}.shx .row{gap:6px}.shx .row>span{font-size:12px}
+ .shx .seg button{padding:6px 8px}.shx .chips{gap:6px}.shx .chips button{padding:5px 10px}
+ .shx .main{padding:10px 18px}.shx .sec{padding:9px 16px}}
 """
 
 JS = r"""
@@ -306,7 +311,7 @@ function render(){box.textContent='';const cv=el('canvas',{width:1080,height:108
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
  const save=el('button',{type:'button',className:'main',textContent:canShare()?t.share_send:t.share_save});save.onclick=()=>send(cv);
  const close=el('button',{type:'button',className:'sec',textContent:t.share_close});close.onclick=hide;
- box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{textContent:t.share_intro}),
+ box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
   el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
   el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
   el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
