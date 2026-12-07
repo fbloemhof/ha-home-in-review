@@ -67,6 +67,12 @@ French, Spanish and Italian so far) and your unit system and currency.
 
 <img src="docs/screenshots/mobile.png" width="240" alt="On a phone">
 
+**Share card**: a month or year as an image to post or send, square or tall, without names or location.
+
+<img src="docs/screenshots/share-square.png" width="360" alt="Share card, square"> <img src="docs/screenshots/share-story.png" width="203" alt="Share card, story format">
+
+![Making a share card](docs/screenshots/share-dialog.png)
+
 *Screenshots use anonymised demo data, in the night theme (and two in the light theme).*
 
 ## Installation
