@@ -105,7 +105,7 @@ def month_payload(L: Lang, d: dict) -> dict | None:
     daily = e.get("daily") or []
     used = e.get("consumption")
     ss = e.get("self_sufficiency")
-    own = used * ss if used and ss is not None else None
+    own = used * min(1.0, max(0.0, ss)) if used and ss is not None else None
     cost = None
     if e.get("total_cost") is not None:
         cost = (e.get("bill_total", e["total_cost"]),
@@ -139,7 +139,7 @@ def year_payload(L: Lang, label: str, months: list[str], docs: dict[str, dict], 
         return sum(v) if v else None
 
     used = tot(e.get("consumption") for e in E)
-    own = tot(e["consumption"] * e["self_sufficiency"] for e in E
+    own = tot(e["consumption"] * min(1.0, max(0.0, e["self_sufficiency"])) for e in E
               if e.get("consumption") is not None and e.get("self_sufficiency") is not None)
     solar = tot(e.get("solar") for e in E)
     cost_v = tot(e.get("bill_total", e.get("total_cost")) for e in E)
@@ -152,7 +152,8 @@ def year_payload(L: Lang, label: str, months: list[str], docs: dict[str, dict], 
     bars = {"labels": [L.month_short(int(m[5:])) for m in months]}
     if used:
         bars["elec"] = [[e.get("consumption") or 0.0,
-                         (e.get("consumption") or 0.0) * (e.get("self_sufficiency") or 0.0)] for e in E]
+                         (e.get("consumption") or 0.0) * min(1.0, max(0.0, e.get("self_sufficiency") or 0.0))]
+                        for e in E]
         bars["best_sun"] = _best([e.get("solar") for e in E], month_of, lambda v: f"{L.num(v)} kWh", "best_sun_m", L)
     if "gas" in figs:
         u = figs["gas"]["u"]
@@ -190,8 +191,11 @@ CSS = r"""
 :root[data-theme="ha"] .topbar .share:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
 .topbar .share .ic{width:14px;height:14px}
 @media (max-width:480px){.topbar .share span{display:none}}
+html.shx-open{overflow:hidden;scroll-snap-type:none}
 .shx{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 96%,transparent);overflow:auto;
-  display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px 24px;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;
+  padding:max(24px,env(safe-area-inset-top),calc(var(--sat,0px) + 12px)) 20px
+  max(24px,env(safe-area-inset-bottom),calc(var(--sab,0px) + 12px));
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .shx .sheet{display:flex;gap:36px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:1000px;margin:auto}
 .shx canvas{width:min(420px,88vw);max-height:78vh;object-fit:contain;height:auto;border-radius:20px;
@@ -322,11 +326,13 @@ function full(cv,save){const url=cv.toDataURL('image/png');box.textContent='';
  const dl=el('a',{className:save?'sec':'main',href:url,download:D.file,textContent:t.share_download});
  box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?(/Android/i.test(navigator.userAgent)?t.share_saved_android:t.share_saved):t.share_hold}),
   el('div',{className:'acts'},[dl,back])]));if(save)dl.click()}
-function hide(){if(box){box.remove();box=null}removeEventListener('keydown',esc,true)}
+function hide(){if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');removeEventListener('keydown',esc,true)}
 /* While the card is open, keys must not page through the report behind it. */
 function esc(e){if(e.key==='Escape'){e.stopPropagation();hide()}else if(['ArrowLeft','ArrowRight','PageUp','PageDown','[',']'].includes(e.key))e.stopPropagation()}
 btn.onclick=()=>{if(box)return;if(!S.style)S.style=guessStyle();box=el('div',{className:'shx'});box.setAttribute('role','dialog');
- box.setAttribute('aria-modal','true');document.body.append(box);addEventListener('keydown',esc,true);
+ box.setAttribute('aria-modal','true');document.body.append(box);
+ /* The report behind keeps still: its scroll snapping would otherwise take over the swipes in the card sheet. */
+ document.documentElement.classList.add('shx-open');addEventListener('keydown',esc,true);
  const fonts=['600 40px Fraunces','italic 400 40px Fraunces','500 40px Fraunces','400 20px Inter','500 20px Inter'];
  Promise.all(fonts.map(f=>document.fonts.load(f))).catch(()=>{}).finally(()=>{if(box)render()})};
 })();

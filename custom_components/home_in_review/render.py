@@ -62,7 +62,7 @@ CSS = r"""
 html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.slide{min-height:100svh;scroll-snap-align:start;padding:max(64px,clamp(28px,6vw,88px)) clamp(18px,6vw,96px) clamp(44px,6vw,88px);
+.slide{min-height:100svh;scroll-snap-align:start;padding:calc(max(64px,clamp(28px,6vw,88px)) + var(--sat,0px)) clamp(18px,6vw,96px) calc(clamp(44px,6vw,88px) + var(--sab,0px));
   display:grid;align-content:center;gap:clamp(18px,3vw,36px);border-bottom:1px solid var(--line);position:relative}
 .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);display:flex;gap:12px;align-items:center}
 .kicker b{color:var(--hi);font-weight:600}
@@ -159,7 +159,7 @@ td .sm{color:var(--mut);font-size:12.5px;margin-left:6px}
 .bar{position:fixed;left:0;top:0;height:3px;background:var(--hi);width:0;z-index:6}
 [hidden]{display:none!important}
 .topbar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:max(10px,env(safe-area-inset-top)) 16px 10px;z-index:7;pointer-events:none}
+  padding:max(10px,env(safe-area-inset-top),calc(var(--sat,0px) + 4px)) 16px 10px;z-index:7;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .topbar a,.topbar select{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;
   background:color-mix(in srgb,var(--paper) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 12px;
@@ -252,7 +252,7 @@ ul.src{margin:0;padding-left:1.1em;color:var(--ink2);font-size:14.5px}
 :root[data-theme="ha"] svg[viewBox^="0 0 1000 "] .vl{font-size:21px}
 :root[data-theme="ha"] #tip,:root[data-theme="ha"] .themes select,:root[data-theme="ha"] .nav a:hover:after{background:var(--card-solid,var(--paper))}
 /* header bar like Home Assistant's own */
-:root[data-theme="ha"] .topbar{height:56px;padding:0 8px 0 12px;background:var(--hdr-bg,var(--card-solid,var(--paper)));
+:root[data-theme="ha"] .topbar{height:calc(56px + var(--sat,0px));padding:var(--sat,0px) 8px 0 12px;background:var(--hdr-bg,var(--card-solid,var(--paper)));
   border-bottom:1px solid var(--line);color:var(--hdr-ink,var(--ink))}
 :root[data-theme="ha"] .topbar a,:root[data-theme="ha"] .topbar select,:root[data-theme="ha"] .topbar .hmenu{font:400 14px var(--sans);
   letter-spacing:0;text-transform:none;color:inherit;background:none;border:0;border-radius:8px;padding:8px 10px;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -306,6 +306,9 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 window.hirApplyHa=()=>{const r=document.documentElement,v=window.hirHaVars;
  (window.hirHaKeys||[]).forEach(k=>r.style.removeProperty(k));window.hirHaKeys=[];r.style.removeProperty('color-scheme');
  if(r.dataset.theme!=='ha'||!v)return;r.style.setProperty('color-scheme',window.hirHaDark?'dark':'light');for(const k in v){if(/^--[a-z0-9-]+$/.test(k)&&typeof v[k]==='string'&&v[k]){r.style.setProperty(k,v[k]);window.hirHaKeys.push(k)}}};
+/* Inside the panel's iframe env(safe-area-inset-*) is 0; the panel sends the notch / status bar insets instead. */
+addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||typeof e.data.hirInsets!=='object')return;
+ const r=document.documentElement,i=e.data.hirInsets;['top','bottom'].forEach(k=>{const v=+i[k];r.style.setProperty(k==='top'?'--sat':'--sab',(v>0&&v<200?v:0)+'px')})});
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||typeof e.data.hirHaVars!=='object')return;
  window.hirHaVars=e.data.hirHaVars;window.hirHaDark=!!e.data.hirHaDark;hirApplyHa()});
 /* Theme per viewer: "default" forgets the viewer's own choice, so the theme set in the options applies again. */

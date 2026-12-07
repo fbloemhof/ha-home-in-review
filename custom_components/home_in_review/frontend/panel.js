@@ -52,7 +52,14 @@ class HomeInReviewPanel extends HTMLElement {
     this.style.cssText = "display:block;height:100%;position:relative;background:var(--primary-background-color)";
     this.innerHTML = `<iframe title="Home in Review" allow="web-share" style="border:0;width:100%;height:100vh;display:block"></iframe>`;
     this._frame = this.querySelector("iframe");
-    this._frame.addEventListener("load", () => this._sendTheme());
+    this._frame.addEventListener("load", () => { this._sendTheme(); this._sendInsets(); });
+    // The companion apps draw the page under the status bar and notch; inside the iframe the report can't see
+    // those insets, so the panel measures them here and passes them on.
+    this._probe = document.createElement("div");
+    this._probe.style.cssText = "position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;"
+      + "padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+    this.appendChild(this._probe);
+    window.addEventListener("resize", () => this._sendInsets());
     window.addEventListener("message", (e) => {
       // Only messages from our own report frame, served by this Home Assistant (same origin).
       if (!this._frame || e.source !== this._frame.contentWindow || e.origin !== location.origin) return;
@@ -81,6 +88,15 @@ class HomeInReviewPanel extends HTMLElement {
     }
     const dark = !!(this._hass && this._hass.themes && this._hass.themes.darkMode);
     w.postMessage({ hirHaVars: vars, hirHaDark: dark }, location.origin);
+  }
+
+  _sendInsets() {
+    const w = this._frame && this._frame.contentWindow;
+    if (!w || !this._probe) return;
+    const cs = getComputedStyle(this._probe), box = this._frame.getBoundingClientRect();
+    const top = Math.max(0, (parseFloat(cs.paddingTop) || 0) - Math.max(0, box.top));
+    const bottom = Math.max(0, (parseFloat(cs.paddingBottom) || 0) - Math.max(0, innerHeight - box.bottom));
+    w.postMessage({ hirInsets: { top, bottom } }, location.origin);
   }
 
   _base() { return (this._route && this._route.prefix || "/home-in-review").replace(/^\//, ""); }

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0b1 (beta)
+## 0.7.0b2 (beta)
 
 A test version for the share card, especially on iPhone. Turn on beta versions for Home in Review to get it;
 0.7.0 follows on 21 December.
@@ -17,6 +17,9 @@ A test version for the share card, especially on iPhone. Turn on beta versions f
   (save to photos, send in a messenger) where the browser or app offers it; otherwise the same tap downloads the
   image (the Android companion app has no share menu for web pages). The card is drawn in the page; nothing is
   sent anywhere until you share it.
+
+**Fixed**
+- In the iPhone app, the report's top bar no longer sits under the clock and the Dynamic Island or notch.
 
 ## 0.6.1
 

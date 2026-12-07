@@ -625,6 +625,12 @@ def test_share_card_payload():
     p = S.month_payload(Lang("en"), d)
     assert p["on"][0] == "gas" and "used" not in p["on"] and "own" not in p["figs"]
     assert p["figs"]["gas"]["hl"] == "m³ of gas used" and p["bars"]["best_gas"] == "Most gas: 2 May, 3.0 m³"
+    # A glitchy month (use below import) doesn't cancel out the own solar of the other months.
+    bad = json.loads(json.dumps(docs))
+    good = S.year_payload(Lang("en"), "2026", [f"2026-{m:02d}" for m in range(1, 13)], bad, "°C")["figs"]["own"]["f"]
+    bad["2026-03"]["energy"]["self_sufficiency"] = -4.0
+    y = S.year_payload(Lang("en"), "2026", [f"2026-{m:02d}" for m in range(1, 13)], bad, "°C")
+    assert 0 < y["figs"]["own"]["f"] <= good and y["bars"]["elec"][2][1] == 0
     # The data block can't end the script element early.
     p["big"] = "</script><b>"
     assert "</script><b>" not in S.share_block(p).split("</script>", 1)[0]
