@@ -1443,3 +1443,12 @@ for _l, _t in {"en": "for Home Assistant", "nl": "voor Home Assistant", "de": "f
 for _l, _t in {"en": "Share or save", "nl": "Delen of opslaan", "de": "Teilen oder speichern",
                "fr": "Partager ou enregistrer", "es": "Compartir o guardar", "it": "Condividi o salva"}.items():
     TEXTS[_l]["share_send"] = _t
+for _l, _t in {
+    "en": "Saved to your downloads. Not there? Press and hold the image or right-click it.",
+    "nl": "Opgeslagen bij je downloads. Staat hij er niet? Houd de afbeelding ingedrukt of klik er rechts op.",
+    "de": "In deinen Downloads gespeichert. Nicht da? Bild gedrückt halten oder rechtsklicken.",
+    "fr": "Enregistrée dans vos téléchargements. Introuvable ? Appuyez longuement sur l'image ou faites un clic droit.",
+    "es": "Guardada en tus descargas. ¿No está? Mantén pulsada la imagen o haz clic derecho.",
+    "it": "Salvata nei download. Non c'è? Tieni premuta l'immagine o fai clic destro.",
+}.items():
+    TEXTS[_l]["share_saved"] = _t
