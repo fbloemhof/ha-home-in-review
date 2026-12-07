@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.7.0b1 (beta)
+
+A test version for the share card, especially on iPhone. Turn on beta versions for Home in Review to get it;
+0.7.0 follows on 21 December.
 
 **New**
 - Option **Hide slides** (Settings → Schedule and notifications): pick the slides you don't want to see, such as
@@ -12,8 +15,8 @@
   tall for a story, in a night, light or mono style. With gas and no solar, gas is the headline. The card only has
   totals: no home name, location, room or device names. **Share or save** opens your phone's own share menu
   (save to photos, send in a messenger) where the browser or app offers it; otherwise the same tap downloads the
-  image (the Android companion app has no share menu for web pages). The card is drawn in the page; nothing is sent anywhere until
-  you share it.
+  image (the Android companion app has no share menu for web pages). The card is drawn in the page; nothing is
+  sent anywhere until you share it.
 
 ## 0.6.1
 
