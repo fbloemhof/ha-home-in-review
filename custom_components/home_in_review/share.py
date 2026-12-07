@@ -88,7 +88,7 @@ def _defaults(figs: dict) -> list[str]:
 def _texts(L: Lang, year: bool) -> dict:
     keys = ("share_btn", "share_intro", "share_format", "share_square", "share_story", "share_show", "share_style",
             "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_download", "share_close",
-            "share_send", "share_saved", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
+            "share_send", "share_saved", "share_saved_android", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
             "legend_grid")
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
@@ -320,7 +320,7 @@ function send(cv){if(!canShare())return full(cv,true);let f;try{f=pngFile(cv)}ca
 function full(cv,save){const url=cv.toDataURL('image/png');box.textContent='';
  const back=el('button',{type:'button',className:'sec',textContent:t.share_close});back.onclick=render;
  const dl=el('a',{className:save?'sec':'main',href:url,download:D.file,textContent:t.share_download});
- box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?t.share_saved:t.share_hold}),
+ box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?(/Android/i.test(navigator.userAgent)?t.share_saved_android:t.share_saved):t.share_hold}),
   el('div',{className:'acts'},[dl,back])]));if(save)dl.click()}
 function hide(){if(box){box.remove();box=null}removeEventListener('keydown',esc,true)}
 /* While the card is open, keys must not page through the report behind it. */

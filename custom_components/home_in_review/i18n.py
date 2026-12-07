@@ -1452,3 +1452,12 @@ for _l, _t in {
     "it": "Salvata nei download. Non c'è? Tieni premuta l'immagine o fai clic destro.",
 }.items():
     TEXTS[_l]["share_saved"] = _t
+for _l, _t in {
+    "en": "Saved in the Downloads folder on your phone: open the Files or Gallery app and look under Downloads.",
+    "nl": "Opgeslagen in de map Downloads op je telefoon: open de app Bestanden of Galerij en kijk bij Downloads.",
+    "de": "Im Ordner Downloads auf deinem Handy gespeichert: öffne die App Dateien oder Galerie und sieh unter Downloads nach.",
+    "fr": "Enregistrée dans le dossier Téléchargements de votre téléphone : ouvrez l'app Fichiers ou Galerie, rubrique Téléchargements.",
+    "es": "Guardada en la carpeta Descargas de tu teléfono: abre la app Archivos o Galería y mira en Descargas.",
+    "it": "Salvata nella cartella Download del telefono: apri l'app File o Galleria e guarda in Download.",
+}.items():
+    TEXTS[_l]["share_saved_android"] = _t
