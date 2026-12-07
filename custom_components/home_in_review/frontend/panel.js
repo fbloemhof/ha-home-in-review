@@ -50,7 +50,7 @@ class HomeInReviewPanel extends HTMLElement {
 
   _init() {
     this.style.cssText = "display:block;height:100%;position:relative;background:var(--primary-background-color)";
-    this.innerHTML = `<iframe title="Home in Review" style="border:0;width:100%;height:100vh;display:block"></iframe>`;
+    this.innerHTML = `<iframe title="Home in Review" allow="web-share" style="border:0;width:100%;height:100vh;display:block"></iframe>`;
     this._frame = this.querySelector("iframe");
     this._frame.addEventListener("load", () => this._sendTheme());
     window.addEventListener("message", (e) => {

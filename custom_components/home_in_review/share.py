@@ -88,7 +88,7 @@ def _defaults(figs: dict) -> list[str]:
 def _texts(L: Lang, year: bool) -> dict:
     keys = ("share_btn", "share_intro", "share_format", "share_square", "share_story", "share_show", "share_style",
             "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_download", "share_close",
-            "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
+            "share_send", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
             "legend_grid")
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
@@ -300,13 +300,20 @@ function seg(key,opts){return el('div',{className:'seg'},opts.map(([v,l])=>{cons
 function render(){box.textContent='';const cv=el('canvas',{width:1080,height:1080});draw(cv);
  const chips=el('div',{className:'chips'},FIGS.map(k=>{const b=el('button',{type:'button',textContent:t['ch_'+k]});
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
- const save=el('button',{type:'button',className:'main',textContent:t.share_save});save.onclick=()=>full(cv);
+ const save=el('button',{type:'button',className:'main',textContent:canShare()?t.share_send:t.share_save});save.onclick=()=>send(cv);
  const close=el('button',{type:'button',className:'sec',textContent:t.share_close});close.onclick=hide;
  box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{textContent:t.share_intro}),
   el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
   el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
   el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
   el('div',{className:'acts'},[save,close])])]))}
+/* The phone's own share sheet (save to photos, messengers, ...) where the browser or app offers it. Called
+   straight from the click: the share sheet needs that user gesture, so the PNG is made synchronously. */
+function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);
+ for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],D.file,{type:'image/png'})}
+function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]}))}catch(e){return false}}
+function send(cv){if(!canShare())return full(cv);let f;try{f=pngFile(cv)}catch(e){return full(cv)}
+ navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')full(cv)})}
 /* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
    long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
 function full(cv){const url=cv.toDataURL('image/png');box.textContent='';

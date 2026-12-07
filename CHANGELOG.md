@@ -10,8 +10,10 @@
   a few headline figures: electricity used, your own solar share, cost, solar, gas, water per day and the outside
   temperature, with a bar per month (or day) and one highlight such as your sunniest month. Square for a post or
   tall for a story, in a night, light or mono style. With gas and no solar, gas is the headline. The card only has
-  totals: no home name, location, room or device names. Press and hold the image to save it (in the companion
-  app too), or use Download in a browser. The card is drawn in the page; nothing is sent anywhere.
+  totals: no home name, location, room or device names. **Share or save** opens your phone's own share menu
+  (save to photos, send in a messenger) where the browser or app offers it; otherwise the image is shown on its
+  own to press and hold, with a Download button. The card is drawn in the page; nothing is sent anywhere until
+  you share it.
 
 ## 0.6.1
 

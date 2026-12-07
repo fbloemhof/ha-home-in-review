@@ -1440,3 +1440,6 @@ for _l, _v in _share.items():
 for _l, _t in {"en": "for Home Assistant", "nl": "voor Home Assistant", "de": "für Home Assistant",
                "fr": "pour Home Assistant", "es": "para Home Assistant", "it": "per Home Assistant"}.items():
     TEXTS[_l]["share_for_ha"] = _t
+for _l, _t in {"en": "Share or save", "nl": "Delen of opslaan", "de": "Teilen oder speichern",
+               "fr": "Partager ou enregistrer", "es": "Compartir o guardar", "it": "Condividi o salva"}.items():
+    TEXTS[_l]["share_send"] = _t
