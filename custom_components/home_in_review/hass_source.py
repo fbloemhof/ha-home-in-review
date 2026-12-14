@@ -17,6 +17,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 CLIMATE_CLASSES = ("temperature", "humidity", "carbon_dioxide")
 
@@ -29,6 +30,8 @@ class HassSource:
         c = self.hass.config
         return {
             "time_zone": c.time_zone,
+            # Resolved off the event loop (ZoneInfo reads tz data from disk); cached by HA.
+            "tz": await dt_util.async_get_time_zone(c.time_zone),
             "latitude": c.latitude,
             "longitude": c.longitude,
             "currency": c.currency,

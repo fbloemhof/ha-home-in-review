@@ -22,6 +22,8 @@ A test version for the share card, especially on iPhone. Turn on beta versions f
 **Fixed**
 - In the iPhone app, the report's top bar no longer sits under the clock and the Dynamic Island or notch.
 - While the share sheet is open, the report behind it no longer scrolls along (two scroll bars, sluggish swiping).
+- The time zone is looked up once, off Home Assistant's event loop, instead of loading time-zone data from disk
+  during each report (review feedback for the default HACS repository).
 
 ## 0.6.1
 

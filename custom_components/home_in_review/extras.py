@@ -459,14 +459,12 @@ async def custom_tiles(col, doc: dict, start, end, hours) -> None:
     """User-defined figures from any statistic: total increase, average, extremes, the hours or days in which the
     hourly average was above a threshold, or the number of runs (e.g. dishwasher programmes from its power).
     Each figure also gets a value per day of the month for the report's day strip."""
-    from zoneinfo import ZoneInfo
-
     from .collector import hourly_deltas
 
     tiles = col.opt.get("custom_tiles") or []
     if not tiles:
         return
-    tz = ZoneInfo(doc["period"]["time_zone"])
+    tz = col.tz
     days = [(start + dt.timedelta(days=i)).date() for i in range((end.date() - start.date()).days)]
     index = {d: i for i, d in enumerate(days)}
     day_of = lambda ts: index.get(dt.datetime.fromtimestamp(ts, tz).date())  # noqa: E731

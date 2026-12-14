@@ -4,7 +4,7 @@ This module has no Home Assistant imports: everything it needs comes from a *sou
 same code runs inside Home Assistant (HassSource) and in the development runner (WebSocket source).
 
 A source provides these coroutines:
-    config() -> {"time_zone", "latitude", "longitude", "currency", "unit_system", "language"}
+    config() -> {"time_zone", "tz" (tzinfo, resolved by the source), "latitude", "longitude", "currency", "unit_system", "language"}
     energy_prefs() -> energy dashboard preferences dict, or None
     statistics_meta(ids) -> {statistic_id: {"unit": str|None, "unit_class": str|None}}
     statistics(ids, start, end, period, units, types) -> {statistic_id: [row, ...]}, row["start"] in epoch seconds
@@ -18,7 +18,6 @@ import logging
 import re
 import statistics as pystats
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from . import extras, gas, weather
 from .const import DEFAULT_MAX_HOURLY_KWH, OUTDOOR_AREA_HINTS, SCHEMA_VERSION
@@ -33,7 +32,7 @@ MIN_COVERAGE = 0.5
 
 
 # ----------------------------------------------------------------------------- time helpers
-def month_bounds(year: int, month: int, tz: ZoneInfo) -> tuple[dt.datetime, dt.datetime]:
+def month_bounds(year: int, month: int, tz: dt.tzinfo) -> tuple[dt.datetime, dt.datetime]:
     start = dt.datetime(year, month, 1, tzinfo=tz)
     end = dt.datetime(year + (month == 12), month % 12 + 1, 1, tzinfo=tz)
     return start, end
@@ -222,7 +221,7 @@ async def first_month(src) -> tuple[int, int] | None:
     if not ids:
         return None
     cfg = await src.config()
-    tz = ZoneInfo(cfg["time_zone"])
+    tz = cfg["tz"]
     rows = await src.statistics(ids, dt.datetime(2000, 1, 1, tzinfo=tz), dt.datetime.now(tz), "month", {"energy": "kWh"}, {"sum"})
     starts = [r["start"] for v in rows.values() for r in v]
     if not starts:
@@ -242,10 +241,11 @@ class Collector:
         self.src = source
         self.opt = options or {}
         self.cache = cache if cache is not None else {}
+        self.tz: dt.tzinfo = dt.UTC  # the configured time zone, set by collect()
 
     async def collect(self, year: int, month: int) -> dict:
         cfg = await self.src.config()
-        tz = ZoneInfo(cfg["time_zone"])
+        tz = self.tz = cfg["tz"]
         start, end = month_bounds(year, month, tz)
         hours = hour_starts(start, end)
         metric = cfg.get("unit_system", "metric") != "us_customary"
@@ -499,7 +499,7 @@ class Collector:
             res.update({"base_source": "boiler_partial", "hot_water": total * share, "heating": total * (1 - share),
                         "base_per_day": total * share / max(1.0, len(hours) / 24),
                         "heating_per_degree_day": total * (1 - share) / dd_total if dd_total and dd_total > 1 and share < 1 else None,
-                        "measured_from": dt.datetime.fromtimestamp(since, ZoneInfo(doc["period"]["time_zone"])).date().isoformat()})
+                        "measured_from": dt.datetime.fromtimestamp(since, self.tz).date().isoformat()})
         g.update(res)
 
     @staticmethod
@@ -581,7 +581,7 @@ class Collector:
         # Gas can be metered in energy units; keep the unit that was actually used.
         if kind == "gas" and stat_unit and meta and next(iter(meta.values())).get("unit_class") == "energy":
             unit = "kWh"
-        tz = ZoneInfo(doc["period"]["time_zone"])
+        tz = self.tz
         per_day: dict[str, float] = {}
         for h, v in days.items():
             k = dt.datetime.fromtimestamp(h, tz).strftime("%Y-%m-%d")

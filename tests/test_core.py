@@ -106,7 +106,7 @@ class FakeSource:
             "device_consumption": [{"stat_consumption": "sensor.dev", "name": "Fridge"}]}
 
     async def config(self):
-        return {"time_zone": "Europe/Amsterdam", "latitude": None, "longitude": None, "currency": "EUR",
+        return {"time_zone": "Europe/Amsterdam", "tz": ZoneInfo("Europe/Amsterdam"), "latitude": None, "longitude": None, "currency": "EUR",
                 "unit_system": "metric", "language": "en"}
 
     async def energy_prefs(self):
