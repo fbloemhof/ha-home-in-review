@@ -57,7 +57,6 @@ class OnTimeSensor(RestoreSensor):
     def __init__(self, entry: ConfigEntry, key: str, source: str) -> None:
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
-        self._attr_icon = "mdi:water-boiler" if key == "hot_water_time" else "mdi:radiator"
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name="Home in Review",
                                             entry_type=DeviceEntryType.SERVICE)
         self._attr_extra_state_attributes = {"source": source}

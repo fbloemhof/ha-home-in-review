@@ -538,6 +538,16 @@ ENTITY = {"hot_water_time": t("Gas boiler hot water on-time", "Ketel warm water 
                               "Durée eau chaude chaudière gaz"),
           "heating_time": t("Gas boiler heating on-time", "Ketel verwarming aan-tijd", "Gaskessel Heizungs-Laufzeit",
                             "Durée chauffage chaudière gaz")}
+EXCEPTIONS = {
+    "not_set_up": t("Home in Review is not set up.", "Home in Review is niet ingesteld.",
+                    "Home in Review ist nicht eingerichtet.", "Home in Review n'est pas configuré."),
+    "invalid_month": t("Month must look like 2026-10.", "De maand moet eruitzien als 2026-10.",
+                       "Der Monat muss wie 2026-10 aussehen.", "Le mois doit avoir la forme 2026-10."),
+    "future_month": t("{month} has not started yet.", "{month} is nog niet begonnen.",
+                      "{month} hat noch nicht begonnen.", "{month} n'a pas encore commencé."),
+    "backfill_running": t("A backfill is already running.", "Er worden al eerdere maanden gemaakt.",
+                          "Frühere Monate werden bereits erstellt.", "Des mois précédents sont déjà en cours de génération."),
+}
 CONFIG["user"]["data_description"]["backfill_months"] = t(
     "Earlier months are generated in the background from long-term statistics. The suggestion covers all of last year and this year so far, so both year reviews start complete. Use 0 to skip.",
     "Eerdere maanden worden op de achtergrond gemaakt uit de langetermijnstatistieken. Het voorstel dekt heel vorig jaar en dit jaar tot nu toe, zodat beide jaaroverzichten compleet beginnen. Gebruik 0 om over te slaan.",
@@ -667,6 +677,7 @@ for lang in LANGS:
             "gas_use": {"options": {k: v[lang] for k, v in GAS_USE.items()}},
         },
         "entity": {"sensor": {k: {"name": v[lang]} for k, v in ENTITY.items()}},
+        "exceptions": {k: {"message": v[lang]} for k, v in EXCEPTIONS.items()},
         "services": {k: {"name": v["name"][lang], "description": v["description"][lang],
                          "fields": {f: {"name": n[lang], "description": d[lang]} for f, (n, d) in v["fields"].items()}}
                      for k, v in SERVICES.items()},

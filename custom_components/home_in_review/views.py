@@ -50,7 +50,7 @@ class ReportView(HomeAssistantView):
         theme = rt.options.get(CONF_THEME, "auto")
         hidden = frozenset(rt.options.get(CONF_HIDDEN_SLIDES) or ())
         if name == "index":
-            html = render.render_index(docs, lang, home, hass.config.currency, start, theme)
+            html = await hass.async_add_executor_job(render.render_index, docs, lang, home, hass.config.currency, start, theme)
         elif name == "latest":
             if not docs:
                 return web.Response(status=404)

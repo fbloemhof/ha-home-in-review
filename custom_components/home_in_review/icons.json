@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "sensor": {
+      "hot_water_time": { "default": "mdi:water-boiler" },
+      "heating_time": { "default": "mdi:radiator" }
+    }
+  },
+  "services": {
+    "generate": { "service": "mdi:file-chart" },
+    "backfill": { "service": "mdi:history" }
+  }
+}

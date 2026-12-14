@@ -230,6 +230,20 @@
       }
     }
   },
+  "exceptions": {
+    "not_set_up": {
+      "message": "Home in Review n'est pas configuré."
+    },
+    "invalid_month": {
+      "message": "Le mois doit avoir la forme 2026-10."
+    },
+    "future_month": {
+      "message": "{month} n'a pas encore commencé."
+    },
+    "backfill_running": {
+      "message": "Des mois précédents sont déjà en cours de génération."
+    }
+  },
   "services": {
     "generate": {
       "name": "Générer un rapport",

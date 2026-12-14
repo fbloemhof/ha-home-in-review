@@ -230,6 +230,20 @@
       }
     }
   },
+  "exceptions": {
+    "not_set_up": {
+      "message": "Home in Review is niet ingesteld."
+    },
+    "invalid_month": {
+      "message": "De maand moet eruitzien als 2026-10."
+    },
+    "future_month": {
+      "message": "{month} is nog niet begonnen."
+    },
+    "backfill_running": {
+      "message": "Er worden al eerdere maanden gemaakt."
+    }
+  },
   "services": {
     "generate": {
       "name": "Rapport maken",

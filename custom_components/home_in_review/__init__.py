@@ -20,7 +20,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_change
@@ -204,7 +204,7 @@ class HomeInReview:
 
     def start_backfill(self, months: int, initial: bool = False, overwrite: bool = False) -> None:
         if self.backfill_task and not self.backfill_task.done():
-            raise HomeAssistantError("A backfill is already running")
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="backfill_running")
 
         async def run() -> None:
             await self.backfill(months, overwrite)
@@ -285,9 +285,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         rt = _runtime(hass)
         ym = call.data.get("month")
         if ym:
-            if not YM.match(ym):
-                raise HomeAssistantError("month must look like 2026-10")
+            if not YM.match(ym) or int(ym[:4]) < 2000:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="invalid_month")
             y, m = map(int, ym.split("-"))
+            today = dt_util.now().date()
+            if (y, m) > (today.year, today.month):  # would store an empty report that then counts as the latest
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="future_month",
+                                             translation_placeholders={"month": ym})
         else:
             y, m = prev_month(dt_util.now().date())
         doc = await rt.generate(y, m)
@@ -315,7 +319,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 def _runtime(hass: HomeAssistant) -> HomeInReview:
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries:
-        raise HomeAssistantError("Home in Review is not set up")
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_set_up")
     return entries[0].runtime_data
 
 

@@ -288,3 +288,16 @@ IT.update({
         "Disattivato: cliccando sulla voce della barra laterale si mostra il riepilogo di tutti i mesi. Attivato: "
         "apre direttamente il resoconto del mese più recente; il riepilogo resta raggiungibile da un resoconto.",
 })
+
+ES.update({
+    "Home in Review is not set up.": "Home in Review no está configurado.",
+    "Month must look like 2026-10.": "El mes debe tener la forma 2026-10.",
+    "{month} has not started yet.": "{month} aún no ha empezado.",
+    "A backfill is already running.": "Ya se están generando meses anteriores.",
+})
+IT.update({
+    "Home in Review is not set up.": "Home in Review non è configurato.",
+    "Month must look like 2026-10.": "Il mese deve avere la forma 2026-10.",
+    "{month} has not started yet.": "{month} non è ancora iniziato.",
+    "A backfill is already running.": "La generazione dei mesi precedenti è già in corso.",
+})

@@ -257,3 +257,15 @@ async def test_gas_summer_base(recorder_mock, hass: HomeAssistant) -> None:
         rt.store.docs[ym] = {"gas": {"per_day": per_day, "base_source": src}}
     assert rt.gas_summer_base("2026-11") == 0.3  # median of earlier months without heating; later months ignored
     assert rt.gas_summer_base("2026-05") is None
+
+
+async def test_generate_rejects_bad_months(recorder_mock, hass: HomeAssistant) -> None:
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    entry = await setup_entry(hass)
+    for month, key in (("2099-01", "future_month"), ("0000-01", "invalid_month"), ("2026-13", "invalid_month")):
+        with pytest.raises(ServiceValidationError) as err:
+            await hass.services.async_call(DOMAIN, "generate", {"month": month}, blocking=True, return_response=True)
+        assert err.value.translation_key == key
+    assert "2099-01" not in entry.runtime_data.store.docs
