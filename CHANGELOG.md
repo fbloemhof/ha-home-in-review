@@ -9,6 +9,7 @@
 
 **Changed**
 - Icons for the boiler on-time sensors and the actions now come from Home Assistant's icon translations.
+- The README no longer calls this an early test version.
 
 ## 0.7.1
 
