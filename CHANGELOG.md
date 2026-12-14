@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.2
+
+**Fixed**
+- The **Generate report** action refuses a month that hasn't started yet. Before, it made an empty report that then
+  counted as the latest one and couldn't be removed. Clearly wrong months (such as year 0000) get a clear message.
+- Errors from the actions are shown in your own language.
+
+**Changed**
+- Icons for the boiler on-time sensors and the actions now come from Home Assistant's icon translations.
+
 ## 0.7.1
 
 **Fixed**
