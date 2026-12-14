@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1
+
+**Fixed**
+- The unit of an own figure (free text in the options) was put into the report's month trend without escaping, so
+  markup in it could end up in the page. It is now always shown as plain text.
+- Hiding or showing a slide no longer makes every stored report again in the background: it only changes how the
+  page looks. (After this update, reports are made again once if you had hidden slides.)
+- README status note now says 0.7.
+
 ## 0.7.0
 
 **New**

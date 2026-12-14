@@ -634,3 +634,14 @@ def test_share_card_payload():
     # The data block can't end the script element early.
     p["big"] = "</script><b>"
     assert "</script><b>" not in S.share_block(p).split("</script>", 1)[0]
+
+
+def test_trend_escapes_custom_unit():
+    # The unit of an own figure is free text; markup in it must never reach the page as HTML.
+    from hir.i18n import Lang
+
+    unit = "<svg onload=alert()>"
+    fmt = lambda v: f"{v:g} {unit}"  # noqa: E731
+    series = [(f"{2025 + (m > 12)}-{(m - 1) % 12 + 1:02d}", float(m)) for m in range(2, 15)]
+    html = R.trend(Lang("en"), series, "per month", fmt)
+    assert "<svg onload" not in html and "&lt;svg onload=alert()&gt;" in html

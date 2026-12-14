@@ -58,7 +58,8 @@ from .views import YM, ReportView
 COLLECTOR_VERSION = 9
 PLATFORMS = [Platform.SENSOR]
 PRESENTATION_OPTIONS = {"notify_services", "report_day", "report_time", "default_theme", "admin_only",
-                        "year_start_month", "backfill_months", "backfilled", "open_latest_month"}
+                        "year_start_month", "backfill_months", "backfilled", "open_latest_month",
+                        "hidden_slides"}
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -120,7 +121,7 @@ class HomeInReview:
 
     def fingerprint(self) -> str:
         """What a report depends on besides the data: the collector version and the options that change figures.
-        Presentation-only options (notifications, schedule, theme, access, year start) are left out. AI settings count:
+        Presentation-only options (notifications, schedule, theme, access, year start, hidden slides) are left out. AI settings count:
         unchanged summaries are reused (see _story), so this costs no extra AI calls."""
         relevant = {k: v for k, v in sorted(self.options.items()) if k not in PRESENTATION_OPTIONS}
         raw = json.dumps({"collector": COLLECTOR_VERSION, "options": relevant}, sort_keys=True, default=str)

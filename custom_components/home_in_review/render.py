@@ -386,7 +386,7 @@ def trend(L: Lang, series: list[tuple[str, float | None]], cap: str, fmt: Callab
     n = len(series)
     bw = W / n
     ly = series[0][1] if n == 13 else None
-    out = [f'<div class="trend"><div class="cap">{esc(cap)}' + (f' · {L("last_year")} {fmt(ly)}' if ly is not None else "")
+    out = [f'<div class="trend"><div class="cap">{esc(cap)}' + (f' · {esc(L("last_year"))} {esc(fmt(ly))}' if ly is not None else "")
            + f'</div><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(cap)}">',
            f'<line x1="0" x2="{W}" y1="{y0:.1f}" y2="{y0:.1f}" class="grid"/>']
     for i, (ym, v) in enumerate(series):
@@ -404,7 +404,7 @@ def trend(L: Lang, series: list[tuple[str, float | None]], cap: str, fmt: Callab
                 out.append(f'<rect x="{x + bw * .18:.1f}" y="{y:.1f}" width="{bw * .64:.1f}" height="{h:.1f}" rx="3" fill="var(--mut)" opacity=".4"/>')
             if last or first:
                 ty = y - 5 if v >= 0 else y0 - 5
-                out.append(f'<text x="{x + bw / 2:.1f}" y="{ty:.1f}" class="vl" text-anchor="middle">{fmt(v)}</text>')
+                out.append(f'<text x="{x + bw / 2:.1f}" y="{ty:.1f}" class="vl" text-anchor="middle">{esc(fmt(v))}</text>')
         tipv = fmt(v) if v is not None else L("no_data")
         # Bars of other months with a report open that month; the current month (the accent bar) has no link.
         go = f' data-go="{ym}"' if v is not None and not last else ""
