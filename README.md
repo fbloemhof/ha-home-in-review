@@ -89,10 +89,12 @@ year of reports right away. After that, a new report is made on the 1st of every
 <details>
 <summary>Without the button, or with HACS on an older Home Assistant</summary>
 
-1. Open **HACS** (or **Settings → Marketplace**) → ⋮ → **Custom repositories**.
-2. Add `https://github.com/fbloemhof/ha-home-in-review` with type **Integration**.
-3. Install **Home in Review** and restart Home Assistant.
-4. Go to **Settings → Devices & services → Add integration → Home in Review**.
+1. Open **Settings → Marketplace** (or **HACS** on Home Assistant before 2026.11) and search for **Home in Review**.
+2. Install it and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Home in Review**.
+
+If you added this repository as a custom repository before it was in the catalogue, you can remove that entry;
+updates keep coming either way.
 
 Manual install: copy `custom_components/home_in_review` into your `config/custom_components` folder and restart.
 </details>
@@ -196,7 +198,6 @@ Manual install: copy `custom_components/home_in_review` into your `config/custom
 
 ## Roadmap
 
-- Listing in the default HACS / Marketplace catalogue
 - More languages (translations welcome: `i18n.py` for the report, `tools/translations.py` and
   `tools/translations_extra.py` for the settings)
 
