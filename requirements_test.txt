@@ -1,1 +1,3 @@
 pytest-homeassistant-custom-component==0.13.375
+# Not pinned by the plugin; match Home Assistant 2026.10.4 (habluetooth 10 dropped util.recover_adapter, which the plugin patches)
+habluetooth==7.1.2
