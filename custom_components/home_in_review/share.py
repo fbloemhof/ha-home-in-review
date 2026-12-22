@@ -89,7 +89,7 @@ def _texts(L: Lang, year: bool) -> dict:
     keys = ("share_btn", "share_intro", "share_format", "share_square", "share_story", "share_show", "share_style",
             "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_download", "share_close",
             "share_send", "share_saved", "share_saved_android", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
-            "legend_grid")
+            "legend_grid", "share_video", "share_recording", "share_video_ready", "share_video_saved")
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
     t["brand"] = L("title")
@@ -218,8 +218,7 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
   cursor:pointer;text-decoration:none}
 .shx .sec{font:500 14px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);
   border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none}
-.shx .test{border-style:dashed;border-color:var(--mut)}
-.shx .test-result{font:500 12px var(--sans);color:var(--mut);margin:0}
+.shx.rec .row,.shx.rec .main{opacity:.4;pointer-events:none}
 .shx .full{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
 .shx .full img{max-width:min(92vw,480px);max-height:76vh;border-radius:18px;-webkit-touch-callout:default;user-select:auto}
 .shx .full p{text-align:center}
@@ -256,15 +255,28 @@ function fit(c,text,max,w,px,fam){font(c,w,px,fam);while(px>20&&c.measureText(te
 function brand(c,x,y,s,T){c.save();c.translate(x,y);c.scale(s/512,s/512);c.fillStyle=T.brand;rr(c,16,16,480,480,112);c.fill();
  c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';BRAND.forEach((p,i)=>{c.lineWidth=i===2?28:32;c.stroke(new Path2D(p))});
  c.fillStyle='#fff';c.beginPath();c.arc(322,278,20,0,Math.PI*2);c.fill();c.restore()}
+/* Animation (issue #10): the card at time q in seconds; without q the finished card. Every element has its own
+   window on the time line, and at the end each frame equals the still card. */
+const ANIM=4.6,HOLD=1.6;
+function ease(q,from,len){const x=Math.max(0,Math.min(1,(q-from)/len));return 1-Math.pow(1-x,3)}
+/* Fade in while moving up a little. */
+function show(c,p,fn){if(p<=0)return;if(p>=1)return fn();c.save();c.globalAlpha=p;c.translate(0,(1-p)*26);fn();c.restore()}
+/* Count up inside an already formatted figure ("1.234,56", "42%"): scale its digits as one whole number and put
+   them back in the same pattern from the right, so separators and units stay as the language writes them. */
+function count(v,p){if(p>=1)return v;const m=/\d(?:[\d.,'\u2019\s\u00a0\u202f]*\d)?/.exec(v);if(!m)return v;
+ const pat=m[0],dec=/[.,](\d{1,2})$/.exec(pat),min=dec?dec[1].length+1:1;
+ const digits=String(Math.round(+pat.replace(/\D/g,'')*p)).padStart(min,'0').split('');let out='';
+ for(let i=pat.length-1;i>=0&&digits.length;i--)out=(/\d/.test(pat[i])?digits.pop():pat[i])+out;
+ return v.slice(0,m.index)+out+v.slice(m.index+pat.length)}
 function ring(c,cx,cy,r,w,f,T,big,small){c.lineCap='round';c.lineWidth=w;c.strokeStyle=T.track;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
  if(f>0){c.strokeStyle=T.sun;c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*f);c.stroke()}
  c.fillStyle=T.ink;c.textAlign='center';font(c,500,r*.62,T.serif);c.fillText(big,cx+r*.04,cy+r*.12);
  c.fillStyle=T.mut;fit(c,small,r*1.5,500,r*.2,'Inter');c.fillText(small,cx,cy+r*.42);c.textAlign='left'}
-function bars(c,x,y,w,h,data,labels,T,col,own){const n=data.length,gap=n>15?6:14,bw=(w-gap*(n-1))/n;
- const max=Math.max(1e-9,...data.map(d=>d[0]));data.forEach(([u,o],i)=>{const bx=x+i*(bw+gap),bh=h*u/max,oh=own?h*Math.min(o,u)/max:0;
+function bars(c,x,y,w,h,data,labels,T,col,own,grow){const n=data.length,gap=n>15?6:14,bw=(w-gap*(n-1))/n;
+ const max=Math.max(1e-9,...data.map(d=>d[0]));data.forEach(([u,o],i)=>{const bx=x+i*(bw+gap),k=grow(i/n),bh=k*h*u/max,oh=own?k*h*Math.min(o,u)/max:0;
   if(bh>0){c.fillStyle=col;rr(c,bx,y+h-bh,bw,bh,Math.min(8,bw/2));c.fill()}
   if(oh>1){c.save();rr(c,bx,y+h-bh,bw,bh,Math.min(8,bw/2));c.clip();c.fillStyle=T.sun;c.fillRect(bx,y+h-oh,bw,oh);c.restore()}
-  if(labels){c.fillStyle=T.mut;font(c,500,22,'Inter');c.textAlign='center';c.fillText(labels[i],bx+bw/2,y+h+36);c.textAlign='left'}})}
+  if(labels){c.fillStyle=T.mut;font(c,500,22,'Inter');c.textAlign='center';show(c,k,()=>c.fillText(labels[i],bx+bw/2,y+h+36));c.textAlign='left'}})}
 function inline(c,x,y,items,T,k){let cx=x;items.forEach(([v,l],i)=>{if(i){c.fillStyle=T.mut;font(c,400,28*k,'Inter');c.fillText('·',cx+14*k,y);cx+=44*k}
  c.fillStyle=T.ink;font(c,500,40*k,T.serif);c.fillText(v,cx,y);cx+=c.measureText(v).width+12*k;
  c.fillStyle=T.ink2;font(c,400,28*k,'Inter');c.fillText(l,cx,y);cx+=c.measureText(l).width})}
@@ -272,7 +284,9 @@ function lineWidth(c,items,T,k){let w=0;items.forEach(([v,l],i)=>{if(i)w+=44*k;f
 /* Secondary figures on as few lines as fit; shrink the type a little rather than leave figures out. */
 function wrap(c,items,T,max,lines){let k=1,rows;for(;;){rows=[];let cur=[];items.forEach(it=>{if(cur.length&&lineWidth(c,[...cur,it],T,k)>max){rows.push(cur);cur=[]}cur.push(it)});
  if(cur.length)rows.push(cur);if(rows.length<=lines||k<=.6)return[rows.slice(0,lines),k];k-=.05}}
-function draw(cv){const c=cv.getContext('2d'),story=S.format==='story';[cv.width,cv.height]=story?[1080,1920]:[1080,1080];
+function draw(cv,q=1e9){const c=cv.getContext('2d'),story=S.format==='story',ch0=story?1920:1080;
+ /* Setting the size, even to the same value, resets the canvas: not on every frame of a recording. */
+ if(cv.width!==1080||cv.height!==ch0){cv.width=1080;cv.height=ch0}
  const W=cv.width,H=cv.height,T=PAL[S.style],F=D.figs,P=84;
  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
  let g=c.createRadialGradient(W*.92,H*.02,0,W*.92,H*.02,W*.95);g.addColorStop(0,T.glow);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -282,29 +296,29 @@ function draw(cv){const c=cv.getContext('2d'),story=S.format==='story';[cv.width
  const bw=c.measureText(t.brand).width;c.fillStyle=T.mut;font(c,400,28,'Inter');c.fillText(' · '+t.for_ha,P+76+bw,P+33);
  if(D.corner){c.fillStyle=T.mut;c.textAlign='right';c.fillText(D.corner,W-P,P+33);c.textAlign='left'}
  const year=D.kind==='year';let y=story?330:250;
- c.fillStyle=T.ink2;font(c,400,story?64:52,T.serif,true);c.fillText(D.lead,P-2,y);
+ c.fillStyle=T.ink2;font(c,400,story?64:52,T.serif,true);show(c,ease(q,.1,.6),()=>c.fillText(D.lead,P-2,y));
  let px=year?(story?260:196):(story?190:150);y+=story?230:(year?180:150);
- c.fillStyle=T.ink;sp(c,-px*.03);px=fit(c,D.big,W-2*P,600,px,T.serif);c.fillText(D.big,P-8,y);sp(c,0);
+ c.fillStyle=T.ink;sp(c,-px*.03);px=fit(c,D.big,W-2*P,600,px,T.serif);show(c,ease(q,.3,.7),()=>c.fillText(D.big,P-8,y));sp(c,0);
  const hero=has('used')?'used':has('gas')?'gas':null,showRing=has('own'),R=story?150:118,ringX=W-P-R-6;
  y+=story?260:150;const hy=y,heroMax=showRing?ringX-R-P-30:W-2*P;
- if(hero){c.fillStyle=T.hi;sp(c,-3);fit(c,F[hero].v,heroMax,600,story?150:112,T.serif);c.fillText(F[hero].v,P-4,hy);sp(c,0);
-  c.fillStyle=T.ink2;font(c,400,story?38:31,'Inter');c.fillText(hero==='gas'?F.gas.hl:F.used.l,P,hy+(story?64:52))}
- if(showRing)ring(c,ringX,hy-(story?40:30),R,story?30:22,F.own.f,T,F.own.v,F.own.l);
+ if(hero){c.fillStyle=T.hi;sp(c,-3);fit(c,F[hero].v,heroMax,600,story?150:112,T.serif);show(c,ease(q,.9,.4),()=>c.fillText(count(F[hero].v,ease(q,.9,1.6)),P-4,hy));sp(c,0);
+  c.fillStyle=T.ink2;font(c,400,story?38:31,'Inter');show(c,ease(q,1,.6),()=>c.fillText(hero==='gas'?F.gas.hl:F.used.l,P,hy+(story?64:52)))}
+ if(showRing){const p=ease(q,1.1,1.6);show(c,ease(q,.9,.5),()=>ring(c,ringX,hy-(story?40:30),R,story?30:22,F.own.f*p,T,count(F.own.v,p),F.own.l))}
  const sec=['gas','water','cost','sun','temp'].filter(k=>has(k)&&k!==hero).map(k=>[F[k].v,F[k].l]);
  const chartOn=has('chart')&&((hero==='gas'&&D.bars.gas)||D.bars.elec);
  if(story&&sec.length){const top=hy+300,bottom=chartOn?H-420-90:H-160,step=sec.length>1?Math.min(130,(bottom-top)/(sec.length-1)):130,k=step/130;
-  sec.forEach(([v,l],i)=>{const sy=top+i*step;c.fillStyle=T.track;c.fillRect(P,sy-70*k,W-2*P,2);
+  sec.forEach(([v,l],i)=>{show(c,ease(q,2+i*.15,.6),()=>{const sy=top+i*step;c.fillStyle=T.track;c.fillRect(P,sy-70*k,W-2*P,2);
    c.fillStyle=T.ink;font(c,500,64*k,T.serif);c.fillText(v,P,sy+10*k);const vw=c.measureText(v).width;
-   c.fillStyle=T.ink2;c.textAlign='right';fit(c,l,W-2*P-vw-40,400,32*Math.max(k,.8),'Inter');c.fillText(l,W-P,sy+4*k);c.textAlign='left'})}
- else if(sec.length){const[rows,k]=wrap(c,sec,T,W-2*P,chartOn?2:4);rows.forEach((r,i)=>inline(c,P,hy+128+i*60*Math.max(k,.85),r,T,k))}
+   c.fillStyle=T.ink2;c.textAlign='right';fit(c,l,W-2*P-vw-40,400,32*Math.max(k,.8),'Inter');c.fillText(l,W-P,sy+4*k);c.textAlign='left'})})}
+ else if(sec.length){const[rows,k]=wrap(c,sec,T,W-2*P,chartOn?2:4);rows.forEach((r,i)=>show(c,ease(q,2+i*.2,.6),()=>inline(c,P,hy+128+i*60*Math.max(k,.85),r,T,k)))}
  if(has('chart')){const gasChart=hero==='gas'&&D.bars.gas,data=gasChart?D.bars.gas.map(v=>[v,0]):D.bars.elec;
   if(data&&data.length){const ch=story?220:120,cy=story?H-420:H-250;
-   bars(c,P,cy,W-2*P,ch,data,D.bars.labels,T,gasChart?T.hi:T.grid,!gasChart);
+   bars(c,P,cy,W-2*P,ch,data,D.bars.labels,T,gasChart?T.hi:T.grid,!gasChart,x=>ease(q,2.5+x*.9,.7));
    const by=cy+ch+(D.bars.labels?(story?96:82):(story?70:52)),best=gasChart?D.bars.best_gas:D.bars.best_sun;
-   c.fillStyle=T.mut;font(c,400,story?30:24,'Inter');if(best)c.fillText(best,P,by);
-   if(story&&!gasChart){let lx=W-P;c.textAlign='right';[[T.grid,t.legend_grid],[T.sun,t.legend_own]].forEach(([col,l])=>{
+   c.fillStyle=T.mut;font(c,400,story?30:24,'Inter');if(best)show(c,ease(q,4,.6),()=>c.fillText(best,P,by));
+   if(story&&!gasChart)show(c,ease(q,2.5,.6),()=>{let lx=W-P;c.textAlign='right';[[T.grid,t.legend_grid],[T.sun,t.legend_own]].forEach(([col,l])=>{
     font(c,400,28,'Inter');c.fillStyle=T.mut;c.fillText(l,lx,by);lx-=c.measureText(l).width+14;c.fillStyle=col;rr(c,lx-20,by-20,20,20,5);c.fill();lx-=54});
-    c.textAlign='left'}}}}
+    c.textAlign='left'})}}}
 let box=null;
 function el(tag,attrs,kids){const e=document.createElement(tag);Object.assign(e,attrs||{});(kids||[]).forEach(k=>e.append(k));return e}
 function seg(key,opts){return el('div',{className:'seg'},opts.map(([v,l])=>{const b=el('button',{type:'button',textContent:l});
@@ -314,16 +328,13 @@ function render(){box.textContent='';const cv=el('canvas',{width:1080,height:108
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
  const save=el('button',{type:'button',className:'main',textContent:canShare()?t.share_send:t.share_save});save.onclick=()=>send(cv);
  const close=el('button',{type:'button',className:'sec',textContent:t.share_close});close.onclick=hide;
- /* Issue #10 step 1, recording proof only: a clearly-marked test button, removed again once the real animated
-    card ships. Not translated on purpose (temporary scaffolding, not a feature). */
- const test=el('button',{type:'button',className:'sec test',textContent:'\u{1F9EA} TEST: record 3s'});
- test.onclick=()=>testRecord(cv,test);
- const result=el('p',{className:'test-result'});
+ const video=videoType()?[el('button',{type:'button',className:'sec',textContent:t.share_video})]:[];
+ if(video[0])video[0].onclick=()=>record(cv,video[0]);
  box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
   el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
   el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
   el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
-  el('div',{className:'acts'},[save,close,test]),result])]));sizePreview()}
+  el('div',{className:'acts'},[save,...video,close])])]));sizePreview()}
 /* Phones: the preview takes whatever height the controls leave (up to the screen width), so there is no empty
    band above it on tall screens and the sheet still fits on short ones. */
 function sizePreview(){const cv=box&&box.querySelector('.sheet canvas'),side=box&&box.querySelector('.side');if(!cv||!side)return;
@@ -337,38 +348,39 @@ function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new
 function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]}))}catch(e){return false}}
 function send(cv){if(!canShare())return full(cv,true);let f;try{f=pngFile(cv)}catch(e){return full(cv,true)}
  navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')full(cv,false)})}
-/* Issue #10 step 1 (recording proof): MP4 when the companion app can record it (what Instagram/WhatsApp want),
-   else WebM. Shared like the PNG (the phone's share sheet with a File where possible); the file is otherwise
-   handed to a plain download link as a data: URL (not blob:), same as the rest of this script. */
-function testMime(){const cands=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
- for(const m of cands)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;
- return''}
-function testCanShareFile(file){try{return!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){return false}}
-function testDownload(blob,ext){const r=new FileReader();
- r.onload=()=>{const a=el('a',{href:r.result,download:D.file.replace(/\.png$/,'.'+ext)});document.body.append(a);a.click();a.remove()};
- r.readAsDataURL(blob)}
-function testShowResult(mime,size,result){result.textContent='TEST: '+mime+' · '+(size/1024).toFixed(0)+' KB'+(size?'':' (empty recording)')}
-function testRecord(cv,btn){const result=box&&box.querySelector('.test-result');
- if(!window.MediaRecorder||!cv.captureStream){if(result)result.textContent='TEST: MediaRecorder/captureStream not available';return}
- const mime=testMime();if(!mime){if(result)result.textContent='TEST: no supported video mimeType';return}
- let rec;try{rec=new MediaRecorder(cv.captureStream(25),{mimeType:mime})}
- catch(e){if(result)result.textContent='TEST: MediaRecorder failed: '+e.message;return}
- const chunks=[],label=btn.textContent;btn.disabled=true;btn.textContent='\u{1F9EA} Recording…';
- rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{btn.disabled=false;btn.textContent=label;
-  const blob=new Blob(chunks,{type:mime}),ext=mime.indexOf('video/mp4')===0?'mp4':'webm',
-   file=new File([blob],D.file.replace(/\.png$/,'.'+ext),{type:mime});
-  if(result)testShowResult(mime,blob.size,result);
-  if(testCanShareFile(file))navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')testDownload(blob,ext)});
-  else testDownload(blob,ext)};
- /* captureStream only delivers a frame when the canvas is drawn on: a still card gives an empty (0 KB) file.
-    So redraw the card every frame with a moving bar, and put the still card back afterwards. */
- const still=el('canvas',{width:cv.width,height:cv.height}),g=cv.getContext('2d');still.getContext('2d').drawImage(cv,0,0);
- const t0=performance.now(),paint=bar=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(still,0,0);
-  if(bar){g.fillStyle='#f5a623';g.fillRect(0,cv.height-24,cv.width*bar,24)}g.restore()};
- const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);paint(Math.max(p,.01));
-  if(p<1)requestAnimationFrame(step);else{if(rec.state!=='inactive')rec.stop();paint(0)}};
- rec.start(250);step()}
+/* The animated card as a video (issue #10), recorded from the canvas in the page. Only H.264 in MP4, which
+   Instagram and WhatsApp take; where the browser can't record that, the button isn't there. A plain 'video/mp4'
+   is H.264 in WebKit, but may be another codec in Chromium. */
+function videoType(){const M=window.MediaRecorder;if(!M||!M.isTypeSupported||!HTMLCanvasElement.prototype.captureStream)return'';
+ const c=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1'];
+ if(/AppleWebKit/.test(navigator.userAgent)&&!/Chrom/.test(navigator.userAgent))c.push('video/mp4');
+ return c.find(m=>M.isTypeSupported(m))||''}
+/* The recording runs in real time and is the preview at the same time. Closing the card, changing it or leaving
+   the page drops the recording. */
+function record(cv,btn){const chunks=[];let rec,failed=false;
+ try{rec=new MediaRecorder(cv.captureStream(30),{mimeType:videoType(),videoBitsPerSecond:4e6})}catch(e){btn.remove();return}
+ const drop=()=>{if(failed)return;failed=true;if(rec.state!=='inactive')rec.stop();done();if(box&&cv.isConnected)render()};
+ const hidden=()=>{if(document.hidden)drop()},done=()=>{document.removeEventListener('visibilitychange',hidden);if(box)box.classList.remove('rec')};
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=drop;
+ rec.onstop=()=>{rec.stream.getTracks().forEach(x=>x.stop());if(failed)return;if(!box||!cv.isConnected||!chunks.length)return drop();
+  done();videoReady(cv,new File(chunks,D.file.replace(/\.png$/,'.mp4'),{type:'video/mp4'}))};
+ document.addEventListener('visibilitychange',hidden);box.classList.add('rec');btn.disabled=true;btn.textContent=t.share_recording;
+ draw(cv,0);try{rec.start(500)}catch(e){return drop()}
+ const t0=performance.now(),step=()=>{if(failed)return;if(!box||!cv.isConnected)return drop();
+  const q=(performance.now()-t0)/1000;draw(cv,q);if(q<ANIM+HOLD)requestAnimationFrame(step);else if(rec.state!=='inactive')rec.stop()};
+ requestAnimationFrame(step)}
+/* By now the click is too long ago for the share menu, which needs a fresh one: offer it as a button. Without a
+   share menu the video is downloaded straight away, as a data: URL like the image. */
+function videoReady(cv,file){let share=false;try{share=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+ const rd=new FileReader();rd.onerror=()=>{if(box)render()};
+ rd.onload=()=>{if(!box)return;box.textContent='';
+  const dl=el('a',{className:share?'sec':'main',href:rd.result,download:file.name,textContent:t.share_download});
+  const back=el('button',{type:'button',className:'sec',textContent:t.share_close});back.onclick=render;
+  const send=el('button',{type:'button',className:'main',textContent:t.share_send});send.onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  box.append(el('div',{className:'full'},[el('img',{src:cv.toDataURL('image/png'),alt:''}),
+   el('p',{textContent:share||savedText()===t.share_hold?t.share_video_ready:t.share_video_saved}),
+   el('div',{className:'acts'},share?[send,dl,back]:[dl,back])]));if(!share)dl.click()};
+ rd.readAsDataURL(file)}
 /* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
    long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
 /* Without a share menu (the Android companion app) one tap saves: the download starts from the same click. */

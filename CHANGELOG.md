@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+- Share card as a short video (6 seconds, MP4), next to the image: the headline figure counts up, the own-solar ring
+  fills, the bars grow and the highlight comes last. For the square and the story format, in every style. Recorded in
+  the page, nothing is sent anywhere. The button is only there where the browser or app can record H.264 in MP4, the
+  format Instagram and WhatsApp take. (#10)
+
+**Removed**
+- The recording test button of 0.7.3b1.
+
 ## 0.7.3b1
 
 **Added**

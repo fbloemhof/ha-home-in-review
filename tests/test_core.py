@@ -606,6 +606,8 @@ def test_share_card_payload():
     for lang in TEXTS:
         missing = [k for k in S.FIGS if k != "chart" and f"ch_{k}" not in TEXTS[lang]]
         assert not missing and "share_lead_y" in TEXTS[lang], lang
+        assert all(TEXTS[lang].get(k) for k in ("share_video", "share_recording", "share_video_ready",
+                                                "share_video_saved")), lang
     html = R.render_month("2026-05", docs, "nl", "Test", 1)
     assert 'class="share"' in html
     card = _share_json(html)
