@@ -1460,12 +1460,12 @@ for _l, _t in {
     TEXTS[_l]["share_saved_android"] = _t
 # Unreleased: share card as a video (issue #10)
 for _l, _v in {
-    "en": ("Type", "Image", "Video", "Recording…", "Your video is ready.", "The video is in your downloads."),
-    "nl": ("Soort", "Afbeelding", "Video", "Opnemen…", "Je video is klaar.", "De video staat bij je downloads."),
-    "de": ("Art", "Bild", "Video", "Aufnahme…", "Dein Video ist fertig.", "Das Video ist in deinen Downloads."),
-    "fr": ("Type", "Image", "Vidéo", "Enregistrement…", "Votre vidéo est prête.", "La vidéo est dans vos téléchargements."),
-    "es": ("Tipo", "Imagen", "Vídeo", "Grabando…", "Tu vídeo está listo.", "El vídeo está en tus descargas."),
-    "it": ("Tipo", "Immagine", "Video", "Registrazione…", "Il tuo video è pronto.", "Il video è nei tuoi download."),
+    "en": ("Saved", "Type", "Image", "Video", "Recording…", "Your video is ready.", "The video is in your downloads."),
+    "nl": ("Opgeslagen", "Soort", "Afbeelding", "Video", "Opnemen…", "Je video is klaar.", "De video staat bij je downloads."),
+    "de": ("Gespeichert", "Art", "Bild", "Video", "Aufnahme…", "Dein Video ist fertig.", "Das Video ist in deinen Downloads."),
+    "fr": ("Enregistré", "Type", "Image", "Vidéo", "Enregistrement…", "Votre vidéo est prête.", "La vidéo est dans vos téléchargements."),
+    "es": ("Guardado", "Tipo", "Imagen", "Vídeo", "Grabando…", "Tu vídeo está listo.", "El vídeo está en tus descargas."),
+    "it": ("Salvato", "Tipo", "Immagine", "Video", "Registrazione…", "Il tuo video è pronto.", "Il video è nei tuoi download."),
 }.items():
-    TEXTS[_l].update(dict(zip(("share_kind", "share_image", "share_video", "share_recording", "share_video_ready",
+    TEXTS[_l].update(dict(zip(("share_done", "share_kind", "share_image", "share_video", "share_recording", "share_video_ready",
                                "share_video_saved"), _v, strict=True)))

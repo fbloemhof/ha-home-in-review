@@ -89,7 +89,7 @@ def _texts(L: Lang, year: bool) -> dict:
     keys = ("share_btn", "share_intro", "share_format", "share_square", "share_story", "share_show", "share_style",
             "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_close",
             "share_saved", "share_saved_android", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
-            "legend_grid", "share_kind", "share_image", "share_video", "share_recording", "share_video_ready", "share_video_saved")
+            "legend_grid", "share_done", "share_kind", "share_image", "share_video", "share_recording", "share_video_ready", "share_video_saved")
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
     t["brand"] = L("title")
@@ -203,6 +203,7 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
 .shx .pair .seg button{padding:7px 4px}
 .shx .status{min-height:42px;font-size:14px}
 .shx .main{font-variant-numeric:tabular-nums}
+.shx .main.done{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
 .shx .sheet{display:flex;gap:36px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:1000px;margin:auto}
 .shx .sheet>canvas,.shx .sheet>img{width:min(420px,88vw);max-height:78vh;object-fit:contain;height:auto;border-radius:20px;
   box-shadow:0 24px 60px rgba(0,0,0,.35);display:block}
@@ -332,7 +333,7 @@ function render(play){box.textContent='';box.classList.remove('rec');const id=++
  const chips=el('div',{className:'chips'},FIGS.map(k=>{const b=el('button',{type:'button',textContent:t['ch_'+k]});
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
  const main=el('button',{type:'button',className:'main',textContent:label()}),status=el('p',{className:'status'});status.setAttribute('role','status');
- main.onclick=()=>S.kind==='video'?record(cv,main,status):sendImage(cv,status);
+ main.onclick=()=>S.kind==='video'?record(cv,main,status):sendImage(cv,main,status);
  const x=el('button',{type:'button',className:'x',textContent:'\u00d7'});x.setAttribute('aria-label',t.share_close);x.onclick=close;
  const format=row(t.share_format,seg('format',[['square',t.share_square],['story',t.share_story]]));
  box.append(x,el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
@@ -355,14 +356,17 @@ function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new
  for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],D.file,{type:'image/png'})}
 const MIME={png:'image/png',mp4:'video/mp4'};
 function canShare(ext){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.'+ext,{type:MIME[ext]})]}))}catch(e){return false}}
-function sendImage(cv,status){run++;if(!canShare('png'))return saveImage(cv,status);let f;try{f=pngFile(cv)}catch(e){return saveImage(cv,status)}
- navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')saveImage(cv,status)})}
+function sendImage(cv,main,status){run++;if(!canShare('png'))return saveImage(cv,main,status);let f;try{f=pngFile(cv)}catch(e){return saveImage(cv,main,status)}
+ navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')saveImage(cv,main,status)})}
 function download(url,name){const a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove()}
 /* Without a share menu (the Android companion app) one tap saves. Not every webview downloads data: links, so the
    preview becomes a real image as well: press and hold (or right-click) saves it with the system's own menu. */
-function saveImage(cv,status){const url=cv.toDataURL('image/png');
+function saveImage(cv,main,status){const url=cv.toDataURL('image/png');
  if(cv.isConnected){cv.replaceWith(el('img',{src:url,alt:''}));sizePreview()}
- download(url,D.file);status.textContent=ios()?t.share_hold:android()?t.share_saved_android:t.share_saved}
+ download(url,D.file);saved(main);status.textContent=ios()?t.share_hold:android()?t.share_saved_android:t.share_saved}
+/* The button says so until the card changes (which draws a new one). Not on iOS: there the download opens a menu
+   that can be cancelled. */
+function saved(main){if(ios())return;main.disabled=true;main.classList.add('done');main.textContent='\u2713 '+t.share_done}
 /* iOS shows its own share menu for a download. Android has a notification, but opening the file from it fails in
    the Home Assistant app up to 2026.12 (home-assistant/android#8102): the text points to the folder. */
 function ios(){const ua=navigator.userAgent;return/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)}
@@ -435,7 +439,7 @@ function videoReady(file,main,status){main.disabled=false;main.textContent=label
  if(canShare('mp4')){status.textContent=t.share_video_ready;
   main.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')save()});return}
  save();
- function save(){const rd=new FileReader();rd.onload=()=>{if(!box)return;download(rd.result,file.name);
+ function save(){const rd=new FileReader();rd.onload=()=>{if(!box)return;download(rd.result,file.name);saved(main);
    status.textContent=ios()?t.share_video_ready:android()?t.share_saved_android:t.share_video_saved};rd.readAsDataURL(file)}
  main.onclick=save}
 function hide(){run++;if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');
