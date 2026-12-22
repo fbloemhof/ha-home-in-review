@@ -347,7 +347,7 @@ function testCanShareFile(file){try{return!!(navigator.canShare&&navigator.canSh
 function testDownload(blob,ext){const r=new FileReader();
  r.onload=()=>{const a=el('a',{href:r.result,download:D.file.replace(/\.png$/,'.'+ext)});document.body.append(a);a.click();a.remove()};
  r.readAsDataURL(blob)}
-function testShowResult(mime,size,result){result.textContent='TEST: '+mime+' · '+(size/1024).toFixed(0)+' KB'}
+function testShowResult(mime,size,result){result.textContent='TEST: '+mime+' · '+(size/1024).toFixed(0)+' KB'+(size?'':' (empty recording)')}
 function testRecord(cv,btn){const result=box&&box.querySelector('.test-result');
  if(!window.MediaRecorder||!cv.captureStream){if(result)result.textContent='TEST: MediaRecorder/captureStream not available';return}
  const mime=testMime();if(!mime){if(result)result.textContent='TEST: no supported video mimeType';return}
@@ -361,7 +361,14 @@ function testRecord(cv,btn){const result=box&&box.querySelector('.test-result');
   if(result)testShowResult(mime,blob.size,result);
   if(testCanShareFile(file))navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')testDownload(blob,ext)});
   else testDownload(blob,ext)};
- rec.start();setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},3000)}
+ /* captureStream only delivers a frame when the canvas is drawn on: a still card gives an empty (0 KB) file.
+    So redraw the card every frame with a moving bar, and put the still card back afterwards. */
+ const still=el('canvas',{width:cv.width,height:cv.height}),g=cv.getContext('2d');still.getContext('2d').drawImage(cv,0,0);
+ const t0=performance.now(),paint=bar=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(still,0,0);
+  if(bar){g.fillStyle='#f5a623';g.fillRect(0,cv.height-24,cv.width*bar,24)}g.restore()};
+ const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);paint(Math.max(p,.01));
+  if(p<1)requestAnimationFrame(step);else{if(rec.state!=='inactive')rec.stop();paint(0)}};
+ rec.start(250);step()}
 /* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
    long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
 /* Without a share menu (the Android companion app) one tap saves: the download starts from the same click. */
