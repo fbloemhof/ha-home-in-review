@@ -257,7 +257,8 @@ function brand(c,x,y,s,T){c.save();c.translate(x,y);c.scale(s/512,s/512);c.fillS
  c.fillStyle='#fff';c.beginPath();c.arc(322,278,20,0,Math.PI*2);c.fill();c.restore()}
 /* Animation (issue #10): the card at time q in seconds; without q the finished card. Every element has its own
    window on the time line, and at the end each frame equals the still card. */
-const ANIM=4.6,HOLD=1.6;
+/* HOLD: messengers loop the video, so the finished card stays long enough to read before it starts again. */
+const ANIM=4.6,HOLD=4.5;
 function ease(q,from,len){const x=Math.max(0,Math.min(1,(q-from)/len));return 1-Math.pow(1-x,3)}
 /* Fade in while moving up a little. */
 function show(c,p,fn){if(p<=0)return;if(p>=1)return fn();c.save();c.globalAlpha=p;c.translate(0,(1-p)*26);fn();c.restore()}
