@@ -218,6 +218,8 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
   cursor:pointer;text-decoration:none}
 .shx .sec{font:500 14px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);
   border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none}
+.shx .test{border-style:dashed;border-color:var(--mut)}
+.shx .test-result{font:500 12px var(--sans);color:var(--mut);margin:0}
 .shx .full{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
 .shx .full img{max-width:min(92vw,480px);max-height:76vh;border-radius:18px;-webkit-touch-callout:default;user-select:auto}
 .shx .full p{text-align:center}
@@ -312,11 +314,16 @@ function render(){box.textContent='';const cv=el('canvas',{width:1080,height:108
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
  const save=el('button',{type:'button',className:'main',textContent:canShare()?t.share_send:t.share_save});save.onclick=()=>send(cv);
  const close=el('button',{type:'button',className:'sec',textContent:t.share_close});close.onclick=hide;
+ /* Issue #10 step 1, recording proof only: a clearly-marked test button, removed again once the real animated
+    card ships. Not translated on purpose (temporary scaffolding, not a feature). */
+ const test=el('button',{type:'button',className:'sec test',textContent:'\u{1F9EA} TEST: record 3s'});
+ test.onclick=()=>testRecord(cv,test);
+ const result=el('p',{className:'test-result'});
  box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
   el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
   el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
   el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
-  el('div',{className:'acts'},[save,close])])]));sizePreview()}
+  el('div',{className:'acts'},[save,close,test]),result])]));sizePreview()}
 /* Phones: the preview takes whatever height the controls leave (up to the screen width), so there is no empty
    band above it on tall screens and the sheet still fits on short ones. */
 function sizePreview(){const cv=box&&box.querySelector('.sheet canvas'),side=box&&box.querySelector('.side');if(!cv||!side)return;
@@ -330,6 +337,31 @@ function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new
 function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]}))}catch(e){return false}}
 function send(cv){if(!canShare())return full(cv,true);let f;try{f=pngFile(cv)}catch(e){return full(cv,true)}
  navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')full(cv,false)})}
+/* Issue #10 step 1 (recording proof): MP4 when the companion app can record it (what Instagram/WhatsApp want),
+   else WebM. Shared like the PNG (the phone's share sheet with a File where possible); the file is otherwise
+   handed to a plain download link as a data: URL (not blob:), same as the rest of this script. */
+function testMime(){const cands=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+ for(const m of cands)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;
+ return''}
+function testCanShareFile(file){try{return!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){return false}}
+function testDownload(blob,ext){const r=new FileReader();
+ r.onload=()=>{const a=el('a',{href:r.result,download:D.file.replace(/\.png$/,'.'+ext)});document.body.append(a);a.click();a.remove()};
+ r.readAsDataURL(blob)}
+function testShowResult(mime,size,result){result.textContent='TEST: '+mime+' · '+(size/1024).toFixed(0)+' KB'}
+function testRecord(cv,btn){const result=box&&box.querySelector('.test-result');
+ if(!window.MediaRecorder||!cv.captureStream){if(result)result.textContent='TEST: MediaRecorder/captureStream not available';return}
+ const mime=testMime();if(!mime){if(result)result.textContent='TEST: no supported video mimeType';return}
+ let rec;try{rec=new MediaRecorder(cv.captureStream(25),{mimeType:mime})}
+ catch(e){if(result)result.textContent='TEST: MediaRecorder failed: '+e.message;return}
+ const chunks=[],label=btn.textContent;btn.disabled=true;btn.textContent='\u{1F9EA} Recording…';
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{btn.disabled=false;btn.textContent=label;
+  const blob=new Blob(chunks,{type:mime}),ext=mime.indexOf('video/mp4')===0?'mp4':'webm',
+   file=new File([blob],D.file.replace(/\.png$/,'.'+ext),{type:mime});
+  if(result)testShowResult(mime,blob.size,result);
+  if(testCanShareFile(file))navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')testDownload(blob,ext)});
+  else testDownload(blob,ext)};
+ rec.start();setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},3000)}
 /* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
    long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
 /* Without a share menu (the Android companion app) one tap saves: the download starts from the same click. */

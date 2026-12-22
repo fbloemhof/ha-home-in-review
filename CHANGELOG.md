@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3b1
+
+**Added**
+- Share card: a test button (clearly marked, pre-release only) records 3 seconds of the card as a video with
+  `MediaRecorder`, MP4 where the browser supports it, otherwise WebM, and offers it through the same share/save
+  path as the image. For issue #10 (animated share card): a step to check which format and size companion apps
+  can actually save and play before building the real animation.
+
 ## 0.7.2
 
 **Fixed**
