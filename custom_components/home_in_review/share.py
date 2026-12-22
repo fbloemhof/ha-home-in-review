@@ -87,9 +87,9 @@ def _defaults(figs: dict) -> list[str]:
 
 def _texts(L: Lang, year: bool) -> dict:
     keys = ("share_btn", "share_intro", "share_format", "share_square", "share_story", "share_show", "share_style",
-            "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_download", "share_close",
-            "share_send", "share_saved", "share_saved_android", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
-            "legend_grid", "share_video", "share_recording", "share_video_ready", "share_video_saved")
+            "share_night", "share_light", "share_mono", "share_save", "share_hold", "share_close",
+            "share_saved", "share_saved_android", "ch_used", "ch_gas", "ch_water", "ch_own", "ch_cost", "ch_sun", "ch_temp", "ch_chart", "legend_own",
+            "legend_grid", "share_kind", "share_image", "share_video", "share_recording", "share_video_ready", "share_video_saved")
     t = {k: L(k) for k in keys}
     t["title"] = L("share_title_y" if year else "share_title_m")
     t["brand"] = L("title")
@@ -197,8 +197,14 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
   padding:max(24px,env(safe-area-inset-top),calc(var(--sat,0px) + 12px)) 20px
   max(24px,env(safe-area-inset-bottom),calc(var(--sab,0px) + 12px));
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.shx .x{position:fixed;top:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 10px);right:12px;z-index:1;width:44px;height:44px;
+  border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 22px/1 var(--sans);cursor:pointer}
+.shx .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shx .pair .seg button{padding:7px 4px}
+.shx .status{min-height:42px;font-size:14px}
+.shx .main{font-variant-numeric:tabular-nums}
 .shx .sheet{display:flex;gap:36px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:1000px;margin:auto}
-.shx canvas{width:min(420px,88vw);max-height:78vh;object-fit:contain;height:auto;border-radius:20px;
+.shx .sheet>canvas,.shx .sheet>img{width:min(420px,88vw);max-height:78vh;object-fit:contain;height:auto;border-radius:20px;
   box-shadow:0 24px 60px rgba(0,0,0,.35);display:block}
 .shx .side{width:min(320px,88vw);display:flex;flex-direction:column;gap:18px}
 .shx h2{font:500 28px/1.15 var(--serif);margin:0}
@@ -216,18 +222,14 @@ html.shx-open{overflow:hidden;scroll-snap-type:none}
 .shx .acts{display:flex;gap:10px;flex-wrap:wrap}
 .shx .main{font:600 15px var(--sans);color:#fff;background:var(--hi);border:0;border-radius:999px;padding:12px 22px;
   cursor:pointer;text-decoration:none}
-.shx .sec{font:500 14px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);
-  border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none}
-.shx.rec .row,.shx.rec .main{opacity:.4;pointer-events:none}
-.shx .full{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
-.shx .full img{max-width:min(92vw,480px);max-height:76vh;border-radius:18px;-webkit-touch-callout:default;user-select:auto}
-.shx .full p{text-align:center}
+.shx.rec .row{opacity:.4;pointer-events:none}
+.shx .sheet>img{-webkit-touch-callout:default;user-select:auto}
 /* Phones: the whole sheet fits on one screen; a smaller preview, no intro, tighter controls. */
-@media (max-width:700px){.shx .sheet{gap:14px}.shx canvas{width:auto;max-width:88vw;height:32vh;max-height:none;border-radius:14px}
- .shx{align-items:flex-start}.shx .sheet{margin:0 auto}
+@media (max-width:700px){.shx .sheet{gap:14px}.shx .sheet>canvas,.shx .sheet>img{width:auto;max-width:88vw;height:32vh;max-height:none;border-radius:14px}
+ .shx{align-items:flex-start;padding-top:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 62px)}.shx .sheet{margin:0 auto}
  .shx .side{gap:12px}.shx h2{font-size:22px}.shx .intro{display:none}.shx .row{gap:6px}.shx .row>span{font-size:12px}
  .shx .seg button{padding:6px 8px}.shx .chips{gap:6px}.shx .chips button{padding:5px 10px}
- .shx .main{padding:10px 18px}.shx .sec{padding:9px 16px}}
+ .shx .main{padding:10px 18px;flex:1}}
 """
 
 JS = r"""
@@ -241,7 +243,7 @@ const PAL={
  mono:{bg:'#f6f6f4',glow:'rgba(0,0,0,0)',glow2:'rgba(0,0,0,0)',ink:'#0b0b0b',ink2:'#4a4a48',mut:'#85857f',
   track:'rgba(0,0,0,.07)',grid:'rgba(0,0,0,.13)',sun:'#2f5bea',hi:'#2f5bea',serif:'Inter',brand:'#0b0b0b'}};
 const FIGS=['used','gas','water','own','cost','sun','temp','chart'].filter(k=>k==='chart'?(D.bars.elec||D.bars.gas):D.figs[k]);
-const S={format:'square',style:null,on:new Set(D.on)};
+const S={kind:'image',format:'square',style:null,on:new Set(D.on)};
 const has=k=>S.on.has(k)&&(k==='chart'||D.figs[k]);
 function guessStyle(){const r=document.documentElement;if(r.dataset.theme==='mono')return'mono';
  const m=/(\d+)[^\d]+(\d+)[^\d]+(\d+)/.exec(getComputedStyle(document.body).backgroundColor);
@@ -323,32 +325,47 @@ function draw(cv,q=1e9){const c=cv.getContext('2d'),story=S.format==='story',ch0
 let box=null;
 function el(tag,attrs,kids){const e=document.createElement(tag);Object.assign(e,attrs||{});(kids||[]).forEach(k=>e.append(k));return e}
 function seg(key,opts){return el('div',{className:'seg'},opts.map(([v,l])=>{const b=el('button',{type:'button',textContent:l});
- b.classList.toggle('on',S[key]===v);b.onclick=()=>{S[key]=v;render()};return b}))}
-function render(){box.textContent='';const cv=el('canvas',{width:1080,height:1080});draw(cv);
+ b.classList.toggle('on',S[key]===v);b.onclick=()=>{S[key]=v;render(key!=='style')};return b}))}
+let run=0;/* Every render or recording gets a new number, which stops the animation that was still playing. */
+function render(play){box.textContent='';box.classList.remove('rec');const id=++run,cv=el('canvas',{width:1080,height:1080});draw(cv);
+ const row=(l,x)=>el('div',{className:'row'},[el('span',{textContent:l}),x]);
  const chips=el('div',{className:'chips'},FIGS.map(k=>{const b=el('button',{type:'button',textContent:t['ch_'+k]});
   b.classList.toggle('on',S.on.has(k));b.onclick=()=>{S.on.has(k)?S.on.delete(k):S.on.add(k);render()};return b}));
- const save=el('button',{type:'button',className:'main',textContent:canShare()?t.share_send:t.share_save});save.onclick=()=>send(cv);
- const close=el('button',{type:'button',className:'sec',textContent:t.share_close});close.onclick=hide;
- const video=videoType()?[el('button',{type:'button',className:'sec',textContent:t.share_video})]:[];
- if(video[0])video[0].onclick=()=>record(cv,video[0]);
- box.append(el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
-  el('div',{className:'row'},[el('span',{textContent:t.share_format}),seg('format',[['square',t.share_square],['story',t.share_story]])]),
-  el('div',{className:'row'},[el('span',{textContent:t.share_show}),chips]),
-  el('div',{className:'row'},[el('span',{textContent:t.share_style}),seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])]),
-  el('div',{className:'acts'},[save,...video,close])])]));sizePreview()}
+ const main=el('button',{type:'button',className:'main',textContent:label()}),status=el('p',{className:'status'});status.setAttribute('role','status');
+ main.onclick=()=>S.kind==='video'?record(cv,main,status):sendImage(cv,status);
+ const x=el('button',{type:'button',className:'x',textContent:'\u00d7'});x.setAttribute('aria-label',t.share_close);x.onclick=close;
+ const format=row(t.share_format,seg('format',[['square',t.share_square],['story',t.share_story]]));
+ box.append(x,el('div',{className:'sheet'},[cv,el('div',{className:'side'},[el('h2',{textContent:t.title}),el('p',{className:'intro',textContent:t.share_intro}),
+  videoType()?el('div',{className:'pair'},[row(t.share_kind,seg('kind',[['image',t.share_image],['video',t.share_video]])),format]):format,
+  row(t.share_show,chips),
+  row(t.share_style,seg('style',[['night',t.share_night],['light',t.share_light],['mono',t.share_mono]])),
+  el('div',{className:'acts'},[main]),status])]));sizePreview();
+ if(play&&S.kind==='video'){const t0=performance.now(),step=()=>{if(id!==run||!cv.isConnected)return;const q=(performance.now()-t0)/1000;
+  if(q<ANIM){draw(cv,q);requestAnimationFrame(step)}else draw(cv)};step()}}
+function label(){return canShare(S.kind==='video'?'mp4':'png')?t.share_btn:t.share_save}
 /* Phones: the preview takes whatever height the controls leave (up to the screen width), so there is no empty
    band above it on tall screens and the sheet still fits on short ones. */
-function sizePreview(){const cv=box&&box.querySelector('.sheet canvas'),side=box&&box.querySelector('.side');if(!cv||!side)return;
+function sizePreview(){const cv=box&&box.querySelector('.sheet>canvas,.sheet>img'),side=box&&box.querySelector('.side');if(!cv||!side)return;
  if(!matchMedia('(max-width:700px)').matches){cv.style.height='';return}
  const cs=getComputedStyle(box),avail=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-side.offsetHeight-14;
- const byWidth=box.clientWidth*.88*cv.height/cv.width;cv.style.height=Math.round(Math.max(160,Math.min(avail,byWidth)))+'px'}
+ const byWidth=box.clientWidth*.88*(S.format==='story'?16/9:1);cv.style.height=Math.round(Math.max(160,Math.min(avail,byWidth)))+'px'}
 /* The phone's own share sheet (save to photos, messengers, ...) where the browser or app offers it. Called
    straight from the click: the share sheet needs that user gesture, so the PNG is made synchronously. */
 function pngFile(cv){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);
  for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],D.file,{type:'image/png'})}
-function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]}))}catch(e){return false}}
-function send(cv){if(!canShare())return full(cv,true);let f;try{f=pngFile(cv)}catch(e){return full(cv,true)}
- navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')full(cv,false)})}
+const MIME={png:'image/png',mp4:'video/mp4'};
+function canShare(ext){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.'+ext,{type:MIME[ext]})]}))}catch(e){return false}}
+function sendImage(cv,status){run++;if(!canShare('png'))return saveImage(cv,status);let f;try{f=pngFile(cv)}catch(e){return saveImage(cv,status)}
+ navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')saveImage(cv,status)})}
+function download(url,name){const a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove()}
+/* Without a share menu (the Android companion app) one tap saves. Not every webview downloads data: links, so the
+   preview becomes a real image as well: press and hold (or right-click) saves it with the system's own menu. */
+function saveImage(cv,status){const url=cv.toDataURL('image/png');
+ if(cv.isConnected){cv.replaceWith(el('img',{src:url,alt:''}));sizePreview()}
+ download(url,D.file);status.textContent=ios()?t.share_hold:android()?t.share_saved_android:t.share_saved}
+/* iOS shows its own share menu for a download, Android a notification that opens the file. */
+function ios(){const ua=navigator.userAgent;return/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)}
+function android(){return/Android/i.test(navigator.userAgent)}
 /* The animated card as a video (issue #10), recorded from the canvas in the page. Only H.264 in MP4, which
    Instagram and WhatsApp take; where the browser can't record that, the button isn't there. A plain 'video/mp4'
    is H.264 in WebKit, but may be another codec in Chromium. */
@@ -358,50 +375,43 @@ function videoType(){const M=window.MediaRecorder;if(!M||!M.isTypeSupported||!HT
  return c.find(m=>M.isTypeSupported(m))||''}
 /* The recording runs in real time and is the preview at the same time. Closing the card, changing it or leaving
    the page drops the recording. */
-function record(cv,btn){const chunks=[];let rec,failed=false;
- try{rec=new MediaRecorder(cv.captureStream(30),{mimeType:videoType(),videoBitsPerSecond:4e6})}catch(e){btn.remove();return}
- const drop=()=>{if(failed)return;failed=true;if(rec.state!=='inactive')rec.stop();done();if(box&&cv.isConnected)render()};
- const hidden=()=>{if(document.hidden)drop()},done=()=>{document.removeEventListener('visibilitychange',hidden);if(box)box.classList.remove('rec')};
+function record(cv,main,status){const chunks=[],id=++run;let rec,dropped=false;status.textContent='';
+ const fail=()=>{S.kind='image';render()};
+ try{rec=new MediaRecorder(cv.captureStream(30),{mimeType:videoType(),videoBitsPerSecond:4e6})}catch(e){return fail()}
+ const done=()=>{document.removeEventListener('visibilitychange',hidden);if(box&&id===run)box.classList.remove('rec')};
+ const drop=()=>{if(dropped)return;dropped=true;if(rec.state!=='inactive')rec.stop();done();if(box&&id===run)render()};
+ function hidden(){if(document.hidden)drop()}
+ const gone=()=>!box||id!==run||!cv.isConnected;
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=drop;
- rec.onstop=()=>{rec.stream.getTracks().forEach(x=>x.stop());if(failed)return;if(!box||!cv.isConnected||!chunks.length)return drop();
-  done();videoReady(cv,new File(chunks,D.file.replace(/\.png$/,'.mp4'),{type:'video/mp4'}))};
- document.addEventListener('visibilitychange',hidden);box.classList.add('rec');btn.disabled=true;btn.textContent=t.share_recording;
+ rec.onstop=()=>{rec.stream.getTracks().forEach(x=>x.stop());if(dropped)return;if(gone()||!chunks.length)return drop();
+  done();videoReady(new File(chunks,D.file.replace(/\.png$/,'.mp4'),{type:MIME.mp4}),main,status)};
+ document.addEventListener('visibilitychange',hidden);box.classList.add('rec');main.disabled=true;
  draw(cv,0);try{rec.start(500)}catch(e){return drop()}
- const t0=performance.now(),step=()=>{if(failed)return;if(!box||!cv.isConnected)return drop();
-  const q=(performance.now()-t0)/1000;draw(cv,q);if(q<ANIM+HOLD)requestAnimationFrame(step);else if(rec.state!=='inactive')rec.stop()};
+ const t0=performance.now(),step=()=>{if(dropped)return;if(gone())return drop();
+  const q=(performance.now()-t0)/1000,text=t.share_recording+' '+Math.min(100,Math.round(q/(ANIM+HOLD)*100))+'%';draw(cv,q);
+  if(main.textContent!==text)main.textContent=text;
+  if(q<ANIM+HOLD)requestAnimationFrame(step);else if(rec.state!=='inactive')rec.stop()};
  requestAnimationFrame(step)}
-/* By now the click is too long ago for the share menu, which needs a fresh one: offer it as a button. Without a
-   share menu the video is downloaded straight away, as a data: URL like the image. */
-function videoReady(cv,file){let share=false;try{share=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
- const rd=new FileReader();rd.onerror=()=>{if(box)render()};
- rd.onload=()=>{if(!box)return;box.textContent='';
-  const dl=el('a',{className:share?'sec':'main',href:rd.result,download:file.name,textContent:t.share_download});
-  const back=el('button',{type:'button',className:'sec',textContent:t.share_close});back.onclick=render;
-  const send=el('button',{type:'button',className:'main',textContent:t.share_send});send.onclick=()=>navigator.share({files:[file]}).catch(()=>{});
-  box.append(el('div',{className:'full'},[el('img',{src:cv.toDataURL('image/png'),alt:''}),
-   el('p',{textContent:share||savedText()===t.share_hold?t.share_video_ready:t.share_video_saved}),
-   el('div',{className:'acts'},share?[send,dl,back]:[dl,back])]));if(!share)dl.click()};
- rd.readAsDataURL(file)}
-/* The companion apps' webviews don't reliably download data:/blob: links, so the image is shown on its own:
-   long-press (or right-click) saves it with the system's own "save image". A download link is offered as well. */
-/* Without a share menu (the Android companion app) one tap saves: the download starts from the same click. */
-/* What happened to the download: Android puts it in Downloads; iOS shows its own share menu instead, after which
-   press and hold (Save to Photos) is the way to save it again. */
-function savedText(){const ua=navigator.userAgent;
- if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return t.share_hold;
- return/Android/i.test(ua)?t.share_saved_android:t.share_saved}
-function full(cv,save){const url=cv.toDataURL('image/png');box.textContent='';
- const back=el('button',{type:'button',className:'sec',textContent:t.share_close});back.onclick=render;
- const dl=el('a',{className:save?'sec':'main',href:url,download:D.file,textContent:t.share_download});
- box.append(el('div',{className:'full'},[el('img',{src:url,alt:''}),el('p',{textContent:save?savedText():t.share_hold}),
-  el('div',{className:'acts'},[dl,back])]));if(save)dl.click()}
-function hide(){if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');removeEventListener('resize',sizePreview);removeEventListener('keydown',esc,true)}
+/* By now the click is too long ago for the share menu, which needs a fresh one: the button shares the finished
+   video. Without a share menu it is downloaded straight away, as a data: URL like the image. */
+function videoReady(file,main,status){main.disabled=false;main.textContent=label();
+ if(canShare('mp4')){status.textContent=t.share_video_ready;
+  main.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')save()});return}
+ save();
+ function save(){const rd=new FileReader();rd.onload=()=>{if(!box)return;download(rd.result,file.name);
+   status.textContent=ios()?t.share_video_ready:android()?t.share_saved_android:t.share_video_saved};rd.readAsDataURL(file)}
+ main.onclick=save}
+function hide(){run++;if(box){box.remove();box=null}document.documentElement.classList.remove('shx-open');
+ removeEventListener('resize',sizePreview);removeEventListener('keydown',esc,true);removeEventListener('popstate',hide)}
+/* The card is one step in the history, so the phone's back button closes it instead of leaving the report. */
+function close(){const step=history.state&&history.state.hirShare;hide();if(step)history.back()}
 /* While the card is open, keys must not page through the report behind it. */
-function esc(e){if(e.key==='Escape'){e.stopPropagation();hide()}else if(['ArrowLeft','ArrowRight','PageUp','PageDown','[',']'].includes(e.key))e.stopPropagation()}
+function esc(e){if(e.key==='Escape'){e.stopPropagation();close()}else if(['ArrowLeft','ArrowRight','PageUp','PageDown','[',']'].includes(e.key))e.stopPropagation()}
 btn.onclick=()=>{if(box)return;if(!S.style)S.style=guessStyle();box=el('div',{className:'shx'});box.setAttribute('role','dialog');
  box.setAttribute('aria-modal','true');document.body.append(box);
  /* The report behind keeps still: its scroll snapping would otherwise take over the swipes in the card sheet. */
  document.documentElement.classList.add('shx-open');addEventListener('resize',sizePreview);addEventListener('keydown',esc,true);
+ history.pushState({hirShare:1},'');addEventListener('popstate',hide);
  const fonts=['600 40px Fraunces','italic 400 40px Fraunces','500 40px Fraunces','400 20px Inter','500 20px Inter'];
  Promise.all(fonts.map(f=>document.fonts.load(f))).catch(()=>{}).finally(()=>{if(box)render()})};
 })();

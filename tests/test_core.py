@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from zoneinfo import ZoneInfo
 
 from hir import collector as C
@@ -606,11 +607,12 @@ def test_share_card_payload():
     for lang in TEXTS:
         missing = [k for k in S.FIGS if k != "chart" and f"ch_{k}" not in TEXTS[lang]]
         assert not missing and "share_lead_y" in TEXTS[lang], lang
-        assert all(TEXTS[lang].get(k) for k in ("share_video", "share_recording", "share_video_ready",
-                                                "share_video_saved")), lang
+        assert all(TEXTS[lang].get(k) for k in ("share_kind", "share_image", "share_video", "share_recording",
+                                                "share_video_ready", "share_video_saved")), lang
     html = R.render_month("2026-05", docs, "nl", "Test", 1)
     assert 'class="share"' in html
     card = _share_json(html)
+    assert set(re.findall(r"\bt\.((?:share|legend)_\w+)", S.JS)) <= set(card["t"])  # every text the script uses
     assert card["kind"] == "month" and card["big"] == "mei" and card["corner"] == "2026"
     assert len(card["bars"]["elec"]) == 31 and card["figs"]["used"]["v"]
     assert "Test" not in json.dumps(card, ensure_ascii=False)  # no home name on the card

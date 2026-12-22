@@ -4,10 +4,13 @@
 
 **Added**
 - Share card as a short video (9 seconds, MP4), next to the image: the headline figure counts up, the own-solar ring
-  fills, the bars grow and the highlight comes last; the finished
-  card then stays for a few seconds. For the square and the story format, in every style. Recorded in
-  the page, nothing is sent anywhere. The button is only there where the browser or app can record H.264 in MP4, the
-  format Instagram and WhatsApp take. (#10)
+  fills, the bars grow and the highlight comes last; the finished card then stays for a few seconds. For the square
+  and the story format, in every style. Recorded in the page, nothing is sent anywhere. Only offered where the
+  browser or app can record H.264 in MP4, the format Instagram and WhatsApp take. (#10)
+
+**Changed**
+- Share card: choose image or video, then one button that shares, or saves where there is no share menu (the
+  Home Assistant apps). You stay on the card, which says where the file is; the cross or the back button closes it.
 
 **Removed**
 - The recording test button of 0.7.3b1.
