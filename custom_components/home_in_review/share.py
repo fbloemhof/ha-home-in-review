@@ -363,7 +363,8 @@ function download(url,name){const a=el('a',{href:url,download:name});document.bo
 function saveImage(cv,status){const url=cv.toDataURL('image/png');
  if(cv.isConnected){cv.replaceWith(el('img',{src:url,alt:''}));sizePreview()}
  download(url,D.file);status.textContent=ios()?t.share_hold:android()?t.share_saved_android:t.share_saved}
-/* iOS shows its own share menu for a download, Android a notification that opens the file. */
+/* iOS shows its own share menu for a download. Android has a notification, but opening the file from it fails in
+   the Home Assistant app up to 2026.12 (home-assistant/android#8102): the text points to the folder. */
 function ios(){const ua=navigator.userAgent;return/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)}
 function android(){return/Android/i.test(navigator.userAgent)}
 /* The animated card as a video (issue #10), recorded from the canvas in the page. Only H.264 in MP4, which
@@ -384,7 +385,8 @@ function record(cv,main,status){const chunks=[],id=++run;let rec,dropped=false;s
  const gone=()=>!box||id!==run||!cv.isConnected;
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=drop;
  rec.onstop=()=>{rec.stream.getTracks().forEach(x=>x.stop());if(dropped)return;if(gone()||!chunks.length)return drop();
-  done();videoReady(new File(chunks,D.file.replace(/\.png$/,'.mp4'),{type:MIME.mp4}),main,status)};
+  done();const raw=new Blob(chunks);raw.arrayBuffer().then(plainMp4).catch(()=>raw).then(x=>{if(!gone())
+   videoReady(new File([x],D.file.replace(/\.png$/,'.mp4'),{type:MIME.mp4}),main,status)})};
  document.addEventListener('visibilitychange',hidden);box.classList.add('rec');main.disabled=true;
  draw(cv,0);try{rec.start(500)}catch(e){return drop()}
  const t0=performance.now(),step=()=>{if(dropped)return;if(gone())return drop();
@@ -392,6 +394,41 @@ function record(cv,main,status){const chunks=[],id=++run;let rec,dropped=false;s
   if(main.textContent!==text)main.textContent=text;
   if(q<ANIM+HOLD)requestAnimationFrame(step);else if(rec.state!=='inactive')rec.stop()};
  requestAnimationFrame(step)}
+/* Browsers record a fragmented MP4: pieces of a few seconds and no total length. Phone galleries and messengers
+   may then play the first piece only. This puts the same frames in one ordinary MP4 with its length and a full
+   index; nothing is encoded again. Anything unexpected in the file: the recording is used as it is. */
+function plainMp4(buf){const b=new Uint8Array(buf),v=new DataView(buf),u32=o=>v.getUint32(o),u64=o=>u32(o)*4294967296+u32(o+4);
+ const kids=(o,e)=>{const out=[];while(o+8<=e){let n=u32(o),h=8;if(n===1){n=u64(o+8);h=16}else if(!n)n=e-o;if(n<h||o+n>e)throw 0;
+  out.push({t:String.fromCharCode(...b.subarray(o+4,o+8)),o,s:o+h,e:o+n});o+=n}return out};
+ const get=(x,...path)=>path.reduce((a,t)=>{const k=kids(a.s,a.e).find(y=>y.t===t);if(!k)throw 0;return k},x);
+ const top=kids(0,b.length),moov=top.find(x=>x.t==='moov'),traks=kids(moov.s,moov.e).filter(x=>x.t==='trak');if(traks.length!==1)throw 0;
+ const trak=traks[0],mvhd=get(moov,'mvhd'),tkhd=get(trak,'tkhd'),mdia=get(trak,'mdia'),mdhd=get(mdia,'mdhd'),minf=get(mdia,'minf'),stbl=get(minf,'stbl'),trex=get(moov,'mvex','trex');
+ const frames=[];
+ top.filter(x=>x.t==='moof').forEach(moof=>kids(moof.s,moof.e).filter(x=>x.t==='traf').forEach(traf=>{const tf=get(traf,'tfhd'),f=u32(tf.s)&0xffffff;let o=tf.s+8,base=moof.o;
+  if(f&1){base=u64(o);o+=8}if(f&2)o+=4;let dur=u32(trex.s+12),size=u32(trex.s+16),flags=u32(trex.s+20);
+  if(f&8){dur=u32(o);o+=4}if(f&16){size=u32(o);o+=4}if(f&32)flags=u32(o);
+  const dt=get(traf,'tfdt');let time=b[dt.s]?u64(dt.s+4):u32(dt.s+4),pos=base;
+  kids(traf.s,traf.e).filter(x=>x.t==='trun').forEach(tr=>{const g=u32(tr.s)&0xffffff,n=u32(tr.s+4);let q=tr.s+8,first=-1;
+   if(g&1){pos=base+v.getInt32(q);q+=4}if(g&4){first=u32(q);q+=4}
+   for(let i=0;i<n;i++){let d=dur,z=size,fl=i===0&&first>=0?first:flags,c=0;if(g&256){d=u32(q);q+=4}if(g&512){z=u32(q);q+=4}if(g&1024){fl=u32(q);q+=4}if(g&2048){c=v.getInt32(q);q+=4}
+    if(pos+z>b.length)throw 0;frames.push({time,d,z,c,key:!(fl&0x10000),pos});time+=d;pos+=z}})}));
+ if(!frames.length||!frames[0].key)throw 0;
+ /* A frame lasts until the next one starts, also across pieces. */
+ frames.forEach((x,i)=>{if(i+1<frames.length)x.d=Math.max(0,frames[i+1].time-x.time)});
+ const scale=x=>u32(x.s+(b[x.s]?20:12)),total=frames.reduce((a,x)=>a+x.d,0),movie=Math.round(total/scale(mdhd)*scale(mvhd));
+ const join=parts=>{const out=new Uint8Array(parts.reduce((a,x)=>a+x.length,0));let o=0;parts.forEach(x=>{out.set(x,o);o+=x.length});return out};
+ const ints=a=>{const out=new Uint8Array(a.length*4),d=new DataView(out.buffer);a.forEach((x,i)=>x<0?d.setInt32(i*4,x):d.setUint32(i*4,x));return out};
+ const box=(t,...parts)=>{const body=join(parts);return join([ints([body.length+8]),Uint8Array.from(t,c=>c.charCodeAt(0)),body])},copy=x=>b.slice(x.o,x.e);
+ /* mvhd, tkhd and mdhd with the length filled in; the field is 4 or 8 bytes, depending on the box version. */
+ const timed=(x,at0,at1,val)=>{const out=copy(x),d=new DataView(out.buffer),h=x.s-x.o;if(b[x.s]){d.setUint32(h+at1,Math.floor(val/4294967296));d.setUint32(h+at1+4,val>>>0)}else d.setUint32(h+at0,val);return out};
+ const runs=k=>{const out=[];frames.forEach(x=>{const l=out[out.length-1];if(l&&l[1]===x[k])l[0]++;else out.push([1,x[k]])});return[out.length,...out.flat()]};
+ const cts=frames.some(x=>x.c),keys=frames.map((x,i)=>x.key?i+1:0).filter(Boolean);
+ const head=at=>box('moov',timed(mvhd,16,24,movie),box('trak',timed(tkhd,20,28,movie),box('mdia',timed(mdhd,16,24,total),
+  ...kids(mdia.s,mdia.e).filter(x=>x.t==='hdlr').map(copy),box('minf',...kids(minf.s,minf.e).filter(x=>x.t!=='stbl').map(copy),
+   box('stbl',copy(get(stbl,'stsd')),box('stts',ints([0,...runs('d')])),...(cts?[box('ctts',ints([0x1000000,...runs('c')]))]:[]),
+    box('stss',ints([0,keys.length,...keys])),box('stsc',ints([0,1,1,frames.length,1])),box('stsz',ints([0,0,frames.length,...frames.map(x=>x.z)])),box('stco',ints([0,1,at])))))));
+ const ftyp=box('ftyp',Uint8Array.from('isom',c=>c.charCodeAt(0)),ints([512]),Uint8Array.from('isomiso2avc1mp41',c=>c.charCodeAt(0)));
+ const at=ftyp.length+head(0).length+8;return join([ftyp,head(at),box('mdat',...frames.map(x=>b.subarray(x.pos,x.pos+x.z)))])}
 /* By now the click is too long ago for the share menu, which needs a fresh one: the button shares the finished
    video. Without a share menu it is downloaded straight away, as a data: URL like the image. */
 function videoReady(file,main,status){main.disabled=false;main.textContent=label();

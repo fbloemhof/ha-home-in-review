@@ -1450,12 +1450,12 @@ for _l, _t in {
 }.items():
     TEXTS[_l]["share_saved"] = _t
 for _l, _t in {
-    "en": "Saved to your downloads. Tap the notification to open and share it.",
-    "nl": "Opgeslagen bij je downloads. Tik op de melding om te openen en te delen.",
-    "de": "In deinen Downloads gespeichert. Tippe auf die Benachrichtigung, um die Datei zu öffnen und zu teilen.",
-    "fr": "C'est dans vos téléchargements. Touchez la notification pour ouvrir et partager.",
-    "es": "Ya está en tus descargas. Toca la notificación para abrir y compartir.",
-    "it": "È nei tuoi download. Tocca la notifica per aprire e condividere.",
+    "en": "Saved in the Downloads folder. Share it from your Gallery or Files app.",
+    "nl": "Opgeslagen in de map Downloads. Delen kan vanuit je app Galerij of Bestanden.",
+    "de": "Im Ordner Downloads gespeichert. Teilen geht über die App Galerie oder Dateien.",
+    "fr": "C'est dans le dossier Téléchargements. Partagez depuis l'app Galerie ou Fichiers.",
+    "es": "Ya está en la carpeta Descargas. Compártelo desde la app Galería o Archivos.",
+    "it": "È nella cartella Download. Condividi dall'app Galleria o File.",
 }.items():
     TEXTS[_l]["share_saved_android"] = _t
 # Unreleased: share card as a video (issue #10)
