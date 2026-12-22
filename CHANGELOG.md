@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.3b2 (beta)
 
 **Added**
 - Share card as a short video (9 seconds, MP4), next to the image: the headline figure counts up, the own-solar ring

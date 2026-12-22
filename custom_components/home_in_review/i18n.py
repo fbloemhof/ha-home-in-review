@@ -1458,7 +1458,7 @@ for _l, _t in {
     "it": "È nella cartella Download. Condividi dall'app Galleria o File.",
 }.items():
     TEXTS[_l]["share_saved_android"] = _t
-# Unreleased: share card as a video (issue #10)
+# 0.7.3: share card as a video (issue #10)
 for _l, _v in {
     "en": ("Saved", "Type", "Image", "Video", "Recording…", "Your video is ready.", "The video is in your downloads."),
     "nl": ("Opgeslagen", "Soort", "Afbeelding", "Video", "Opnemen…", "Je video is klaar.", "De video staat bij je downloads."),
