@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- A year that isn't complete says which months it covers ("through November", "from March"), on the share card, in
+  the year review and in the overview. With months missing in between, it still says how many there are.
+
+**Fixed**
+- Year review and its share card: the cost is labelled "energy + water" when water is included, like the months.
+- Share card, story format: a long highlight no longer runs into the legend (seen in French).
+
 ## 0.7.3b2 (beta)
 
 **Added**

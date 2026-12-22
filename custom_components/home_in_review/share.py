@@ -79,6 +79,25 @@ def _common(L: Lang, docs: list[dict], used: float | None, own: float | None, so
     return figs
 
 
+def year_period(L: Lang, months: list[str], docs: dict[str, dict]) -> str:
+    """Which part of the year the figures cover: "through November", "from March", "Mar – Oct". Empty for a complete
+    year, and for a year with gaps, which no single period describes."""
+    have = [i for i, m in enumerate(months) if m in docs]
+    if not have or len(have) == len(months) or len(have) != have[-1] - have[0] + 1:
+        return ""
+    first, last = int(months[have[0]][5:]), int(months[have[-1]][5:])
+    if have[0] == 0:
+        return L("period_until", m=L.month(last))
+    if have[-1] == len(months) - 1:
+        return L("period_from", m=L.month(first))
+    return L.month(first) if first == last else f"{L.month_short(first)} – {L.month_short(last)}"
+
+
+def year_cost_label(L: Lang, docs: list[dict]) -> str:
+    """The yearly bill includes water as soon as one month has a water cost, like the monthly one."""
+    return L("cost_with_water" if any((d.get("energy") or {}).get("water_cost") is not None for d in docs) else "net_cost")
+
+
 def _defaults(figs: dict) -> list[str]:
     """What is on when the card opens: electricity and solar when there is solar, else gas as the headline."""
     gas_first = "gas" in figs and "own" not in figs
@@ -144,7 +163,7 @@ def year_payload(L: Lang, label: str, months: list[str], docs: dict[str, dict], 
     solar = tot(e.get("solar") for e in E)
     cost_v = tot(e.get("bill_total", e.get("total_cost")) for e in E)
     temps = [d["weather"]["temp"] for d in have if (d.get("weather") or {}).get("temp") is not None]
-    figs = _common(L, have, used, own, solar, (cost_v, L("net_cost")) if cost_v is not None else None,
+    figs = _common(L, have, used, own, solar, (cost_v, year_cost_label(L, have)) if cost_v is not None else None,
                    sum(temps) / len(temps) if temps else None, tu)
     if not figs:
         return None
@@ -161,7 +180,9 @@ def year_payload(L: Lang, label: str, months: list[str], docs: dict[str, dict], 
                        (docs[m].get("gas") or {}).get("unit") == u else 0.0 for m in months]
         bars["best_gas"] = _best(bars["gas"], month_of, lambda v: f"{L.num(v)} {u}", "best_gas_m", L)
     start = months[0]
-    return {"kind": "year", "big": label, "corner": "", "lead": L("share_lead_y"), "figs": figs, "bars": bars,
+    n = len(have)
+    period = year_period(L, months, docs) or ("" if n == len(months) else L("year_incomplete", n=n))
+    return {"kind": "year", "big": label, "corner": "", "period": period, "lead": L("share_lead_y"), "figs": figs, "bars": bars,
             "on": _defaults(figs), "t": _texts(L, True), "file": f"home-in-review-{start[:4]}.png"}
 
 
@@ -298,11 +319,15 @@ function draw(cv,q=1e9){const c=cv.getContext('2d'),story=S.format==='story',ch0
  sp(c,0);c.textBaseline='alphabetic';
  brand(c,P,P-6,58,T);c.fillStyle=T.ink2;font(c,500,28,'Inter');c.fillText(t.brand,P+76,P+33);
  const bw=c.measureText(t.brand).width;c.fillStyle=T.mut;font(c,400,28,'Inter');c.fillText(' · '+t.for_ha,P+76+bw,P+33);
- if(D.corner){c.fillStyle=T.mut;c.textAlign='right';c.fillText(D.corner,W-P,P+33);c.textAlign='left'}
+ const corner=x=>{c.fillStyle=T.mut;font(c,400,28,'Inter');c.textAlign='right';c.fillText(x,W-P,P+33);c.textAlign='left'};if(D.corner)corner(D.corner);
  const year=D.kind==='year';let y=story?330:250;
  c.fillStyle=T.ink2;font(c,400,story?64:52,T.serif,true);show(c,ease(q,.1,.6),()=>c.fillText(D.lead,P-2,y));
  let px=year?(story?260:196):(story?190:150);y+=story?230:(year?180:150);
- c.fillStyle=T.ink;sp(c,-px*.03);px=fit(c,D.big,W-2*P,600,px,T.serif);show(c,ease(q,.3,.7),()=>c.fillText(D.big,P-8,y));sp(c,0);
+ c.fillStyle=T.ink;sp(c,-px*.03);px=fit(c,D.big,W-2*P,600,px,T.serif);show(c,ease(q,.3,.7),()=>c.fillText(D.big,P-8,y));const bigW=c.measureText(D.big).width;sp(c,0);
+ /* A year that isn't complete says which months it covers: beside the year (on the square card above the
+    ring), or in the corner when that is too narrow. */
+ if(D.period){const px2=story?46:40,x=P+bigW+24;font(c,400,px2,T.serif,true);
+  if(x+c.measureText(D.period).width<=W-P){c.fillStyle=T.ink2;show(c,ease(q,.5,.7),()=>c.fillText(D.period,x,y-(story?0:46)))}else corner(D.period)}
  const hero=has('used')?'used':has('gas')?'gas':null,showRing=has('own'),R=story?150:118,ringX=W-P-R-6;
  y+=story?260:150;const hy=y,heroMax=showRing?ringX-R-P-30:W-2*P;
  if(hero){c.fillStyle=T.hi;sp(c,-3);fit(c,F[hero].v,heroMax,600,story?150:112,T.serif);show(c,ease(q,.9,.4),()=>c.fillText(count(F[hero].v,ease(q,.9,1.6)),P-4,hy));sp(c,0);
@@ -319,8 +344,10 @@ function draw(cv,q=1e9){const c=cv.getContext('2d'),story=S.format==='story',ch0
   if(data&&data.length){const ch=story?220:120,cy=story?H-420:H-250;
    bars(c,P,cy,W-2*P,ch,data,D.bars.labels,T,gasChart?T.hi:T.grid,!gasChart,x=>ease(q,2.5+x*.9,.7));
    const by=cy+ch+(D.bars.labels?(story?96:82):(story?70:52)),best=gasChart?D.bars.best_gas:D.bars.best_sun;
-   c.fillStyle=T.mut;font(c,400,story?30:24,'Inter');if(best)show(c,ease(q,4,.6),()=>c.fillText(best,P,by));
-   if(story&&!gasChart)show(c,ease(q,2.5,.6),()=>{let lx=W-P;c.textAlign='right';[[T.grid,t.legend_grid],[T.sun,t.legend_own]].forEach(([col,l])=>{
+   const legend=story&&!gasChart?[[T.grid,t.legend_grid],[T.sun,t.legend_own]]:[];font(c,400,28,'Inter');
+   const room=W-2*P-legend.reduce((a,[,l])=>a+c.measureText(l).width+68,0);
+   c.fillStyle=T.mut;if(best)fit(c,best,room,400,story?30:24,'Inter');if(best)show(c,ease(q,4,.6),()=>c.fillText(best,P,by));
+   if(legend.length)show(c,ease(q,2.5,.6),()=>{let lx=W-P;c.textAlign='right';legend.forEach(([col,l])=>{
     font(c,400,28,'Inter');c.fillStyle=T.mut;c.fillText(l,lx,by);lx-=c.measureText(l).width+14;c.fillStyle=col;rr(c,lx-20,by-20,20,20,5);c.fill();lx-=54});
     c.textAlign='left'})}}}
 let box=null;

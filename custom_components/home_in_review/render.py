@@ -1393,7 +1393,11 @@ def year_status(key: str, docs: dict[str, dict]) -> str:
 
 
 def year_note(L: Lang, key: str, docs: dict[str, dict]) -> str:
+    """What an incomplete year covers: the period when its months are consecutive, otherwise how many there are."""
     st = year_status(key, docs)
+    period = card_share.year_period(L, year_months(key), docs)
+    if period:
+        return period
     n = sum(1 for m in year_months(key) if m in docs)
     return "" if st == "complete" else L("year_partial" if st == "running" else "year_incomplete", n=n)
 
@@ -1500,7 +1504,7 @@ def render_year(key: str, docs: dict[str, dict], lang: str = "en", home_name: st
     if use is not None:
         figs.append(f'<div>{icon("house")}<b>{kwh(use)}</b><span>{esc(L("used"))}</span></div>')
     if cost is not None:
-        figs.append(f'<div>{icon("euro")}<b>{L.money(cost)}</b><span>{esc(L("net_cost"))}</span></div>')
+        figs.append(f'<div>{icon("euro")}<b>{L.money(cost)}</b><span>{esc(card_share.year_cost_label(L, [docs[m] for m in have]))}</span></div>')
     if sol:
         figs.append(f'<div>{icon("sun")}<b>{kwh(sol)}</b><span>{esc(L("from_sun"))}</span></div>')
     if temps:

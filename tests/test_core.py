@@ -355,8 +355,8 @@ def test_year_status():
     full = {f"2025-{m:02d}": {} for m in range(1, 13)}
     assert R.year_status("2025-01", full) == "complete"
     nl = Lang("nl")
-    assert R.year_note(nl, "2025-01", docs) == "2 van 12 maanden"
-    assert R.year_note(nl, "2026-01", docs) == "10 van 12 maanden tot nu toe"
+    assert R.year_note(nl, "2025-01", docs) == "vanaf november"
+    assert R.year_note(nl, "2026-01", docs) == "t/m oktober"
 
 
 def test_trend_bars_link_to_months():
@@ -638,6 +638,38 @@ def test_share_card_payload():
     # The data block can't end the script element early.
     p["big"] = "</script><b>"
     assert "</script><b>" not in S.share_block(p).split("</script>", 1)[0]
+
+
+def test_year_period():
+    """An incomplete year says which months it covers, in every language, on the card and in the review."""
+    from hir import share as S
+    from hir.i18n import TEXTS
+    full = _year_docs()
+    months = [f"2026-{m:02d}" for m in range(1, 13)]
+    part = lambda *ms: {k: v for k, v in full.items() if int(k[5:]) in ms}  # noqa: E731
+    en = Lang("en")
+    assert S.year_period(en, months, full) == ""
+    assert S.year_period(en, months, part(*range(1, 12))) == "through November"
+    assert S.year_period(en, months, part(*range(3, 13))) == "from March"
+    assert S.year_period(en, months, part(*range(3, 11))) == "Mar – Oct"
+    assert S.year_period(en, months, part(5)) == "May"
+    gaps = part(1, 2, 4)
+    assert S.year_period(en, months, gaps) == ""
+    assert R.year_note(en, "2026-01", gaps) == "3 of 12 months so far"
+    # A year that starts in July: the running one ends in the last month there is.
+    assert R.year_note(en, "2025-07", part(1, 2, 3)) == "Jan – Mar"
+    assert S.year_payload(en, "2026", months, full, "°C")["period"] == ""
+    assert S.year_payload(en, "2026", months, gaps, "°C")["period"] == "3 of 12 months"
+    for lang in TEXTS:
+        L, docs = Lang(lang), part(*range(1, 12))
+        period = S.year_period(L, months, docs)
+        assert L.month(11) in period and "{" not in period
+        assert _share_json(R.render_year("2026-01", docs, lang, "Test", 1))["period"] == period
+    # Water is in the yearly bill, so the label says so.
+    docs = json.loads(json.dumps(full))
+    assert S.year_cost_label(en, list(docs.values())) == en("net_cost")
+    docs["2026-04"]["energy"]["water_cost"] = 9.0
+    assert S.year_cost_label(en, list(docs.values())) == en("cost_with_water")
 
 
 def test_trend_escapes_custom_unit():

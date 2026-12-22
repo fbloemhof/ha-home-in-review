@@ -1469,3 +1469,9 @@ for _l, _v in {
 }.items():
     TEXTS[_l].update(dict(zip(("share_done", "share_kind", "share_image", "share_video", "share_recording", "share_video_ready",
                                "share_video_saved"), _v, strict=True)))
+# 0.7.3: the part of the year a running or late-started year covers
+for _l, _v in {
+    "en": ("through {m}", "from {m}"), "nl": ("t/m {m}", "vanaf {m}"), "de": ("bis {m}", "ab {m}"),
+    "fr": ("jusqu'en {m}", "depuis {m}"), "es": ("hasta {m}", "desde {m}"), "it": ("fino a {m}", "da {m}"),
+}.items():
+    TEXTS[_l].update(dict(zip(("period_until", "period_from"), _v, strict=True)))
