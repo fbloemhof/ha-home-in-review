@@ -49,8 +49,8 @@ be. Please report it.
 Every figure is compared with the same month last year (when available) or the average of the last twelve
 months, with a small 13-month trend chart. A **year review** (January–December, or any other start month, for
 example a heating season) brings the months together with a bar per month next to last year.
-With **Share** at the top of a report you make an image of the month or year to post or send: a few headline
-figures and a bar chart, without names or location.
+With **Share** at the top of a report you make an image or a short animated video of the month or year to post or
+send: a few headline figures and a bar chart, without names or location.
 
 There is **nothing to configure** to get started: the integration reads your energy dashboard and finds your
 indoor sensors through their areas. The report follows Home Assistant's language (English, Dutch, German,
@@ -66,7 +66,8 @@ French, Spanish and Italian so far) and your unit system and currency.
 
 <img src="docs/screenshots/mobile.png" width="240" alt="On a phone">
 
-**Share card**: a month or year as an image to post or send, square or tall, without names or location.
+**Share card**: a month or year as an image or a 9-second video to post or send, square or tall, without names or
+location. The video is offered where the browser or app can record MP4.
 
 <img src="docs/screenshots/share-square.png" width="360" alt="Share card, square"> <img src="docs/screenshots/share-story.png" width="203" alt="Share card, story format">
 
@@ -177,7 +178,7 @@ Manual install: copy `custom_components/home_in_review` into your `config/custom
   with **Only administrators can view the reports** other users get no panel and no access.
 - Report pages load nothing from elsewhere and can't send anything (strict Content-Security-Policy).
 - The share card is drawn in your browser from figures already in the report and only contains totals (no home
-  name, location, room or device names). Nothing leaves Home Assistant until you save and send the image yourself.
+  name, location, room or device names). Nothing leaves Home Assistant until you save and send the image or video yourself.
 - Outside services, all optional except Open-Meteo, which you can switch off:
   - **Open-Meteo** receives your location **rounded to 0.1° (about 10 km)** and the dates.
   - **evcc**: only your own evcc, read-only.
